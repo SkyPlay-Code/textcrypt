@@ -14,20 +14,26 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;}
   body{background:var(--bg);color:var(--text);padding:30px;min-height:100vh;}
-  h2{font-size:1.4rem;margin-bottom:6px;}
+  /* Changed selector from h2 to h1 for proper heading hierarchy */
+  .main-wrap{max-width:760px;margin:0 auto;}
+  h1{font-size:1.4rem;margin-bottom:6px;}
   .subtitle{color:var(--text-muted);font-size:.85rem;margin-bottom:24px;}
   .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:24px;max-width:760px;margin:0 auto 28px;}
   .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
-  .card-header h3{font-size:1.1rem;margin:0;}
+  /* Changed selector from h3 to h2 */
+  .card-header h2{font-size:1.1rem;margin:0;}
   .badge{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;background:rgba(34,197,94,.15);color:var(--success);}
   .mode-strip{display:flex;background:#15181e;border-radius:6px;border:1px solid var(--border);overflow:hidden;margin-bottom:22px;}
   .mode-btn{flex:1;padding:10px;text-align:center;cursor:pointer;color:var(--text-muted);font-size:.85rem;font-weight:600;text-transform:uppercase;transition:.2s;border:none;background:none;}
   .mode-btn.active{background:var(--panel);color:var(--primary);border-bottom:2px solid var(--primary);}
   .panel{display:none;} .panel.active{display:block;}
   .fg{margin-bottom:18px;}
-  label{display:block;margin-bottom:7px;font-size:.85rem;color:var(--text-muted);font-weight:500;}
+  /* Added .field-label so non-form captions match label styling without misusing <label> */
+  label,.field-label{display:block;margin-bottom:7px;font-size:.85rem;color:var(--text-muted);font-weight:500;}
   textarea,input[type=text],input[type=number]{width:100%;padding:11px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.9rem;resize:vertical;transition:border-color .2s;}
   textarea:focus,input:focus{outline:none;border-color:var(--primary);}
+  /* Added accessible keyboard focus rings */
+  textarea:focus-visible,input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
   textarea.mono{font-family:var(--mono);font-size:.82rem;}
   .out-box{font-family:var(--mono);font-size:.8rem;background:var(--bg);border:1px solid var(--border);padding:12px;border-radius:6px;word-break:break-all;min-height:50px;white-space:pre-wrap;}
   .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;background:var(--primary);color:#fff;border:none;border-radius:6px;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .2s;}
@@ -59,11 +65,12 @@
   /* Reconstruction input list */
   .recon-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
   .recon-item{display:flex;align-items:center;gap:8px;}
-  .recon-num{font-size:.75rem;color:var(--text-muted);white-space:nowrap;min-width:54px;}
+  .recon-num{font-size:.75rem;color:var(--text-muted);white-space:nowrap;min-width:54px;margin-bottom:0;}
   .recon-inp{flex:1;font-family:var(--mono);font-size:.82rem;padding:8px 10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);}
   .recon-inp:focus{outline:none;border-color:var(--primary);}
   /* Threshold visual */
   .threshold-vis{padding:12px 16px;border-radius:8px;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);font-size:.83rem;margin-bottom:18px;line-height:1.6;}
+  .threshold-vis.invalid{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.25);color:var(--error);}
   details{margin-top:22px;padding:14px;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:6px;font-size:.83rem;color:var(--text-muted);}
   details summary{cursor:pointer;font-weight:600;color:var(--text);}
   details p{margin-top:10px;line-height:1.6;}
@@ -71,81 +78,89 @@
 </style>
 </head>
 <body>
-<div style="max-width:760px;margin:0 auto;">
-  <h2>7b — Shamir's Secret Sharing</h2>
+<!-- Added semantic <main> landmark and fixed heading hierarchy (h1 -> h2) -->
+<main class="main-wrap">
+  <h1>7b — Shamir's Secret Sharing</h1>
   <p class="subtitle">Split any secret into N shares · any K reconstruct it · GF(256) arithmetic · information-theoretically secure</p>
 
   <div class="card">
     <div class="card-header">
-      <h3>Secret Splitting</h3>
+      <h2>Secret Splitting</h2>
       <span class="badge">GF(2⁸)</span>
     </div>
 
-    <div class="mode-strip">
-      <button class="mode-btn active" id="tab-split"  onclick="setMode('split')">✂️ Split Secret</button>
-      <button class="mode-btn"        id="tab-recon"  onclick="setMode('recon')">🔗 Reconstruct</button>
+    <!-- Added ARIA tablist semantics, type="button", and removed inline onclick handlers -->
+    <div class="mode-strip" role="tablist" aria-label="Operation mode">
+      <button type="button" class="mode-btn active" id="tab-split" role="tab" aria-selected="true" aria-controls="panel-split">
+        <span aria-hidden="true">✂️</span> Split Secret
+      </button>
+      <button type="button" class="mode-btn" id="tab-recon" role="tab" aria-selected="false" aria-controls="panel-recon">
+        <span aria-hidden="true">🔗</span> Reconstruct
+      </button>
     </div>
 
     <!-- ── SPLIT ──────────────────────────────────── -->
-    <div id="panel-split" class="panel active">
+    <div id="panel-split" class="panel active" role="tabpanel" aria-labelledby="tab-split">
       <div class="fg">
-        <label>Secret to split</label>
-        <textarea id="split-secret" rows="3" placeholder="Enter the secret string to split into shares…"></textarea>
+        <!-- Added for="split-secret" and autocomplete/spellcheck protections -->
+        <label for="split-secret">Secret to split</label>
+        <textarea id="split-secret" rows="3" placeholder="Enter the secret string to split into shares…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
       </div>
 
       <div class="kn-row">
         <div class="kn-box">
-          <label>K — Threshold</label>
-          <input type="number" id="split-k" value="3" min="2" max="10" oninput="updateVis()">
+          <label for="split-k">K — Threshold</label>
+          <input type="number" id="split-k" value="3" min="2" max="10" autocomplete="off">
           <div class="kn-desc">Minimum shares needed to reconstruct</div>
         </div>
         <div class="kn-box">
-          <label>N — Total Shares</label>
-          <input type="number" id="split-n" value="5" min="2" max="20" oninput="updateVis()">
+          <label for="split-n">N — Total Shares</label>
+          <input type="number" id="split-n" value="5" min="2" max="20" autocomplete="off">
           <div class="kn-desc">Total number of shares to generate</div>
         </div>
       </div>
 
-      <div class="threshold-vis" id="threshold-vis">
+      <div class="threshold-vis" id="threshold-vis" aria-live="polite">
         Any <strong>3</strong> of <strong>5</strong> shares can reconstruct the secret.
         Fewer than 3 shares reveal <em>zero information</em>.
       </div>
 
-      <button class="btn" id="split-btn" onclick="doSplit()">
-        <span class="spinner"></span> Split into Shares
+      <button type="button" class="btn" id="split-btn">
+        <span class="spinner" aria-hidden="true"></span> Split into Shares
       </button>
-      <div id="split-status" class="status"></div>
+      <div id="split-status" class="status" role="status" aria-live="polite"></div>
 
       <div id="split-result" style="display:none;margin-top:16px;">
-        <label style="margin-bottom:10px;display:block;">Generated Shares — distribute these separately</label>
-        <div class="shares-wrap" id="shares-list"></div>
+        <!-- Replaced non-form <label> with .field-label + aria-labelledby -->
+        <div class="field-label" id="shares-list-label" style="margin-bottom:10px;">Generated Shares — distribute these separately</div>
+        <div class="shares-wrap" id="shares-list" role="region" aria-labelledby="shares-list-label"></div>
         <div class="btn-row">
-          <button class="btn btn-sm" onclick="downloadShares()">⬇ Download all shares (.txt)</button>
-          <button class="btn btn-sm" onclick="copyAllShares()">Copy all shares</button>
-          <button class="btn btn-sm" onclick="loadSharesToRecon()">→ Load into Reconstruct tab</button>
+          <button type="button" class="btn btn-sm" id="download-shares-btn"><span aria-hidden="true">⬇</span> Download all shares (.txt)</button>
+          <button type="button" class="btn btn-sm" id="copy-all-btn">Copy all shares</button>
+          <button type="button" class="btn btn-sm" id="load-recon-btn"><span aria-hidden="true">→</span> Load into Reconstruct tab</button>
         </div>
       </div>
     </div>
 
     <!-- ── RECONSTRUCT ────────────────────────────── -->
-    <div id="panel-recon" class="panel">
+    <div id="panel-recon" class="panel" role="tabpanel" aria-labelledby="tab-recon" hidden>
       <div class="fg">
-        <label>How many shares are you providing?</label>
-        <input type="number" id="recon-k" value="3" min="2" max="20" oninput="renderReconInputs()">
+        <label for="recon-k">How many shares are you providing?</label>
+        <input type="number" id="recon-k" value="3" min="2" max="20" autocomplete="off">
       </div>
 
       <div class="recon-list" id="recon-list"></div>
 
-      <button class="btn" id="recon-btn" onclick="doReconstruct()">
-        <span class="spinner"></span> Reconstruct Secret
+      <button type="button" class="btn" id="recon-btn">
+        <span class="spinner" aria-hidden="true"></span> Reconstruct Secret
       </button>
-      <div id="recon-status" class="status"></div>
+      <div id="recon-status" class="status" role="status" aria-live="polite"></div>
 
       <div class="fg" id="recon-out-wrap" style="display:none;margin-top:16px;">
-        <label>Reconstructed Secret</label>
-        <div class="out-box" id="recon-out"></div>
+        <div class="field-label" id="recon-out-label">Reconstructed Secret</div>
+        <div class="out-box" id="recon-out" role="region" aria-labelledby="recon-out-label"></div>
         <div class="btn-row">
-          <button class="btn btn-sm" id="recon-copy" onclick="copyText(document.getElementById('recon-out').textContent,'recon-copy')">Copy</button>
+          <button type="button" class="btn btn-sm" id="recon-copy">Copy</button>
         </div>
       </div>
     </div>
@@ -165,7 +180,7 @@
       </p>
     </details>
   </div>
-</div>
+</main>
 
 <script>
 // ═══════════════════════════════════════════════════════════════
@@ -173,7 +188,6 @@
 // ═══════════════════════════════════════════════════════════════
 const GF_PRIME = 0x11b; // 0b100011011
 
-// Precompute log/exp tables for GF(256) via generator g=3
 const GF_EXP = new Uint8Array(512);
 const GF_LOG = new Uint8Array(256);
 (function buildTables() {
@@ -181,26 +195,20 @@ const GF_LOG = new Uint8Array(256);
   for (let i = 0; i < 255; i++) {
     GF_EXP[i] = x;
     GF_LOG[x] = i;
-    
-    // Multiply by 3 in GF(256) instead of 2. 
-    // 2 is not a primitive element for the AES polynomial (0x11b)!
     let x2 = x << 1;
     if (x2 & 0x100) x2 ^= GF_PRIME;
     x = x2 ^ x;
   }
-  // Duplicate exp table for modular lookups without %255
   for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
 })();
 
 function gfMul(a, b) {
   if (a === 0 || b === 0) return 0;
-  // Utilizing the duplicated EXP array eliminates the need for modulo math here
   return GF_EXP[GF_LOG[a] + GF_LOG[b]];
 }
 function gfDiv(a, b) {
   if (b === 0) throw new Error('GF division by zero');
   if (a === 0) return 0;
-  // Utilizing the duplicated EXP array
   return GF_EXP[GF_LOG[a] - GF_LOG[b] + 255];
 }
 function gfPow(x, p) {
@@ -208,7 +216,6 @@ function gfPow(x, p) {
   return GF_EXP[(GF_LOG[x] * p) % 255];
 }
 
-// Evaluate polynomial at x: coeffs[0]=secret byte, coeffs[1..] random
 function gfPolyEval(coeffs, x) {
   let result = 0;
   for (let i = coeffs.length - 1; i >= 0; i--) {
@@ -219,25 +226,29 @@ function gfPolyEval(coeffs, x) {
 
 // ── Shamir split ──────────────────────────────────────────────────────────────
 function shamirSplit(secretBytes, k, n) {
+  if (!(secretBytes instanceof Uint8Array) || secretBytes.length === 0) {
+    throw new Error('Secret must be a non-empty byte array.');
+  }
   if (k < 2 || k > n || n > 255) throw new Error('Invalid (k, n) parameters.');
   if (k > 10) throw new Error('K must be ≤ 10 to prevent accidental misuse.');
   if (n > 20) throw new Error('N must be ≤ 20.');
 
   const numBytes = secretBytes.length;
-  // shares[i] = Uint8Array of length numBytes (share at x = i+1)
   const shares = Array.from({ length: n }, () => new Uint8Array(numBytes));
 
+  // Chunk crypto.getRandomValues to avoid 65,536-byte QuotaExceededError on large secrets
   const randCoeffs = new Uint8Array((k - 1) * numBytes);
-  crypto.getRandomValues(randCoeffs);
+  for (let offset = 0; offset < randCoeffs.length; offset += 65536) {
+    const chunk = randCoeffs.subarray(offset, Math.min(offset + 65536, randCoeffs.length));
+    crypto.getRandomValues(chunk);
+  }
 
   for (let byteIdx = 0; byteIdx < numBytes; byteIdx++) {
-    // Polynomial: coeffs[0]=secret, coeffs[1..k-1]=random
     const coeffs = new Uint8Array(k);
     coeffs[0] = secretBytes[byteIdx];
     for (let j = 1; j < k; j++) coeffs[j] = randCoeffs[(k - 1) * byteIdx + (j - 1)];
 
     for (let shareIdx = 0; shareIdx < n; shareIdx++) {
-      // x coordinates are 1..n (never 0, as f(0) = secret)
       shares[shareIdx][byteIdx] = gfPolyEval(coeffs, shareIdx + 1);
     }
   }
@@ -247,23 +258,34 @@ function shamirSplit(secretBytes, k, n) {
 
 // ── Shamir reconstruct via Lagrange interpolation over GF(256) ───────────────
 function shamirReconstruct(sharePoints) {
-  // sharePoints: [{x: 1-indexed, data: Uint8Array}]
-  if (sharePoints.length < 2) throw new Error('Need at least 2 shares.');
+  if (!Array.isArray(sharePoints) || sharePoints.length < 2) {
+    throw new Error('Need at least 2 shares.');
+  }
   const numBytes = sharePoints[0].data.length;
-  const secret   = new Uint8Array(numBytes);
+  if (numBytes === 0) throw new Error('Share data cannot be empty.');
 
+  // Enforce invariants inside shamirReconstruct for safe standalone usage
   const xs = sharePoints.map(s => s.x);
+  if (xs.some(x => !Number.isInteger(x) || x < 1 || x > 255)) {
+    throw new Error('Invalid share index.');
+  }
+  if (new Set(xs).size !== xs.length) {
+    throw new Error('Duplicate share indices detected — each share must be unique.');
+  }
+  if (!sharePoints.every(s => s.data instanceof Uint8Array && s.data.length === numBytes)) {
+    throw new Error('Shares have inconsistent lengths — they may be from different secrets.');
+  }
+
+  const secret = new Uint8Array(numBytes);
 
   for (let byteIdx = 0; byteIdx < numBytes; byteIdx++) {
     let val = 0;
     for (let i = 0; i < sharePoints.length; i++) {
-      let num = sharePoints[i].data[byteIdx]; // y_i
+      let num = sharePoints[i].data[byteIdx];
       let den = 1;
       for (let j = 0; j < sharePoints.length; j++) {
         if (i === j) continue;
-        // Lagrange basis: multiply (0 - x_j) / (x_i - x_j)
-        // In GF(256): subtraction = XOR
-        num = gfMul(num, xs[j]); // multiply by x_j (since we evaluate at 0)
+        num = gfMul(num, xs[j]);
         den = gfMul(den, xs[i] ^ xs[j]);
       }
       val ^= gfDiv(num, den);
@@ -274,102 +296,193 @@ function shamirReconstruct(sharePoints) {
 }
 
 // ── Encoding / decoding shares ────────────────────────────────────────────────
-// Format: aegis-sss-v1:<shareIndex>:<base64(data)>
 function encodeShare(index, data) {
   let binStr = '';
-  // Looping ensures we avoid "Maximum call stack size exceeded" for larger files
   for (let i = 0; i < data.length; i++) {
     binStr += String.fromCharCode(data[i]);
   }
   const b64 = btoa(binStr);
   return `aegis-sss-v1:${index}:${b64}`;
 }
+
 function decodeShare(str) {
   str = str.trim();
   const parts = str.split(':');
-  if (parts.length < 3 || parts[0] !== 'aegis-sss-v1')
-    throw new Error(`Invalid share format: "${str.slice(0,30)}…"`);
-  const index = parseInt(parts[1]);
-  const b64   = parts.slice(2).join(':'); // rejoin in case base64 had colons
-  if (isNaN(index) || index < 1 || index > 255)
+  // Strict 3-part check and exact integer validation for share index
+  if (parts.length !== 3 || parts[0] !== 'aegis-sss-v1') {
+    throw new Error(`Invalid share format: "${str.slice(0, 30)}…"`);
+  }
+  if (!/^\d+$/.test(parts[1])) {
     throw new Error('Invalid share index.');
-  const data  = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  }
+  const index = Number(parts[1]);
+  const b64 = parts[2];
+  if (!Number.isInteger(index) || index < 1 || index > 255 || !b64) {
+    throw new Error('Invalid share index or empty payload.');
+  }
+  const data = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  if (data.length === 0) throw new Error('Share payload is empty.');
   return { x: index, data };
 }
 
 // ── State ─────────────────────────────────────────────────────────────────────
-let _generatedShares =[];
+let _generatedShares = [];
+let _lastSplitK = 3;
+const _statusTimers = {};
 
 // ── UI ────────────────────────────────────────────────────────────────────────
 function setMode(m) {
-  document.getElementById('panel-split').classList.toggle('active', m === 'split');
-  document.getElementById('panel-recon').classList.toggle('active', m === 'recon');
-  document.getElementById('tab-split').classList.toggle('active',   m === 'split');
-  document.getElementById('tab-recon').classList.toggle('active',   m === 'recon');
+  const isSplit = m === 'split';
+  const panelSplit = document.getElementById('panel-split');
+  const panelRecon = document.getElementById('panel-recon');
+  const tabSplit = document.getElementById('tab-split');
+  const tabRecon = document.getElementById('tab-recon');
+
+  panelSplit.classList.toggle('active', isSplit);
+  panelRecon.classList.toggle('active', !isSplit);
+  panelSplit.hidden = !isSplit;
+  panelRecon.hidden = isSplit;
+
+  tabSplit.classList.toggle('active', isSplit);
+  tabRecon.classList.toggle('active', !isSplit);
+  tabSplit.setAttribute('aria-selected', String(isSplit));
+  tabRecon.setAttribute('aria-selected', String(!isSplit));
 }
+
+// Fixed status display bug (removed inline style.display override and added timer cleanup)
 function showStatus(id, msg, isErr) {
   const el = document.getElementById(id);
-  el.textContent = msg; el.className = 'status ' + (isErr ? 'err' : 'ok');
-  setTimeout(() => { el.style.display = 'none'; }, 8000);
+  if (!el) return;
+  if (_statusTimers[id]) clearTimeout(_statusTimers[id]);
+  el.textContent = msg;
+  el.className = 'status ' + (isErr ? 'err' : 'ok');
+  _statusTimers[id] = setTimeout(() => {
+    el.className = 'status';
+    el.textContent = '';
+    delete _statusTimers[id];
+  }, 8000);
 }
+
 function setLoading(id, on) {
-  const b = document.getElementById(id); b.disabled = on;
-  on ? b.classList.add('loading') : b.classList.remove('loading');
+  const b = document.getElementById(id);
+  if (!b) return;
+  b.disabled = on;
+  b.setAttribute('aria-busy', String(on));
+  b.classList.toggle('loading', on);
 }
+
 const _ct = {};
-function copyText(text, btnId) {
-  text = (text||'').trim(); if (!text) return;
-  navigator.clipboard.writeText(text);
-  const btn = document.getElementById(btnId), orig = btn.textContent;
+async function copyText(text, btnId) {
+  text = (text || '').trim();
+  if (!text) return;
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  // Preserve original button label across repeated clicks during countdown
+  if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+  const orig = btn.dataset.origLabel;
+
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    return;
+  }
+
   if (_ct[btnId]) clearInterval(_ct[btnId]);
-  let t = 30; btn.textContent = t + 's';
+  let t = 30;
+  btn.textContent = t + 's';
   _ct[btnId] = setInterval(() => {
     t--;
-    if (t <= 0) { clearInterval(_ct[btnId]); navigator.clipboard.writeText(''); btn.textContent = orig; }
-    else btn.textContent = t + 's';
+    if (t <= 0) {
+      clearInterval(_ct[btnId]);
+      delete _ct[btnId];
+      // Avoid unhandled rejection if tab is unfocused
+      if (document.hasFocus() && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText('').catch(() => {});
+      }
+      btn.textContent = orig;
+    } else {
+      btn.textContent = t + 's';
+    }
   }, 1000);
 }
 
 function updateVis() {
-  const k = parseInt(document.getElementById('split-k').value) || 3;
-  const n = parseInt(document.getElementById('split-n').value) || 5;
-  document.getElementById('threshold-vis').innerHTML =
-    `Any <strong>${k}</strong> of <strong>${n}</strong> shares can reconstruct the secret.
-     Fewer than <strong>${k}</strong> shares reveal <em>zero information</em> about the secret.`;
+  const k = parseInt(document.getElementById('split-k').value, 10);
+  const n = parseInt(document.getElementById('split-n').value, 10);
+  const vis = document.getElementById('threshold-vis');
+
+  if (Number.isNaN(k) || Number.isNaN(n) || k < 2 || k > 10 || n < 2 || n > 20 || k > n) {
+    vis.classList.add('invalid');
+    vis.textContent = 'Invalid parameters: K must be between 2 and 10, N between 2 and 20, and N ≥ K.';
+    return;
+  }
+
+  vis.classList.remove('invalid');
+  vis.replaceChildren();
+  const s1 = document.createElement('strong');
+  s1.textContent = String(k);
+  const s2 = document.createElement('strong');
+  s2.textContent = String(n);
+  const s3 = document.createElement('strong');
+  s3.textContent = String(k);
+  const em = document.createElement('em');
+  em.textContent = 'zero information';
+
+  vis.append(
+    'Any ', s1, ' of ', s2, ' shares can reconstruct the secret. Fewer than ', s3, ' shares reveal ', em, ' about the secret.'
+  );
 }
 
 // ── Split ─────────────────────────────────────────────────────────────────────
 function doSplit() {
   const secret = document.getElementById('split-secret').value;
-  const k      = parseInt(document.getElementById('split-k').value);
-  const n      = parseInt(document.getElementById('split-n').value);
+  const k = parseInt(document.getElementById('split-k').value, 10);
+  const n = parseInt(document.getElementById('split-n').value, 10);
 
   if (!secret) return showStatus('split-status', 'Please enter a secret.', true);
-  if (isNaN(k) || isNaN(n) || k < 2 || n < k)
+  if (Number.isNaN(k) || Number.isNaN(n) || k < 2 || n < k) {
     return showStatus('split-status', 'K must be ≥ 2 and N must be ≥ K.', true);
+  }
   if (k > 10) return showStatus('split-status', 'K must be ≤ 10.', true);
   if (n > 20) return showStatus('split-status', 'N must be ≤ 20.', true);
 
   setLoading('split-btn', true);
   try {
     const secretBytes = new TextEncoder().encode(secret);
-    const rawShares   = shamirSplit(secretBytes, k, n);
-    _generatedShares  = rawShares.map((data, i) => encodeShare(i + 1, data));
+    const rawShares = shamirSplit(secretBytes, k, n);
+    _generatedShares = rawShares.map((data, i) => encodeShare(i + 1, data));
+    _lastSplitK = k;
 
     const list = document.getElementById('shares-list');
-    list.innerHTML = '';
+    const frag = document.createDocumentFragment();
 
+    // Build share cards safely using DOM APIs instead of innerHTML + inline onclick
     _generatedShares.forEach((share, i) => {
-      const div = document.createElement('div');
-      div.className = 'share-card';
-      div.innerHTML = `
-        <span class="share-num">Share ${i + 1} / ${n}</span>
-        <span class="share-val" id="sv${i}">${share}</span>
-        <button class="share-copy" id="sc${i}" onclick="copyShareBtn(${i})">Copy</button>
-      `;
-      list.appendChild(div);
+      const card = document.createElement('div');
+      card.className = 'share-card';
+
+      const numSpan = document.createElement('span');
+      numSpan.className = 'share-num';
+      numSpan.textContent = `Share ${i + 1} / ${n}`;
+
+      const valSpan = document.createElement('span');
+      valSpan.className = 'share-val';
+      valSpan.id = `sv${i}`;
+      valSpan.textContent = share;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'share-copy';
+      copyBtn.id = `sc${i}`;
+      copyBtn.textContent = 'Copy';
+      copyBtn.setAttribute('aria-label', `Copy share ${i + 1}`);
+      copyBtn.addEventListener('click', () => copyShareBtn(i));
+
+      card.append(numSpan, valSpan, copyBtn);
+      frag.appendChild(card);
     });
 
+    list.replaceChildren(frag);
     document.getElementById('split-result').style.display = 'block';
     showStatus('split-status', `✔ Secret split into ${n} shares. Any ${k} of them can reconstruct it.`, false);
   } catch (e) {
@@ -385,25 +498,30 @@ function copyShareBtn(i) {
 }
 
 function copyAllShares() {
-  navigator.clipboard.writeText(_generatedShares.join('\n'));
+  if (!_generatedShares.length) return;
+  copyText(_generatedShares.join('\n'), 'copy-all-btn');
 }
 
 function downloadShares() {
   if (!_generatedShares.length) return;
-  const k = document.getElementById('split-k').value;
-  const n = document.getElementById('split-n').value;
+  const k = _lastSplitK;
+  const n = _generatedShares.length;
   const content = `Aegis Suite — Shamir's Secret Sharing\nThreshold: ${k} of ${n} shares required\n\n` +
-    _generatedShares.map((s, i) => `Share ${i+1}:\n${s}`).join('\n\n');
+    _generatedShares.map((s, i) => `Share ${i + 1}:\n${s}`).join('\n\n');
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([content], { type:'text/plain' }));
-  a.download = 'secret_shares.txt'; a.click();
+  a.href = url;
+  a.download = 'secret_shares.txt';
+  a.click();
+  // Revoke object URL to prevent memory leak
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function loadSharesToRecon() {
-  const k = parseInt(document.getElementById('split-k').value);
-  document.getElementById('recon-k').value = k;
+  if (!_generatedShares.length) return;
+  const k = _lastSplitK;
+  document.getElementById('recon-k').value = String(k);
   renderReconInputs();
-  // Fill with first k shares
   _generatedShares.slice(0, k).forEach((share, i) => {
     const inp = document.getElementById('ri' + i);
     if (inp) inp.value = share;
@@ -412,41 +530,69 @@ function loadSharesToRecon() {
 }
 
 // ── Reconstruct ───────────────────────────────────────────────────────────────
+// Clamped k (2..20), preserved existing input values, added <label> + security attributes
 function renderReconInputs() {
-  const k    = parseInt(document.getElementById('recon-k').value) || 3;
+  const kVal = parseInt(document.getElementById('recon-k').value, 10);
+  const k = Number.isNaN(kVal) ? 3 : Math.max(2, Math.min(20, kVal));
+
   const list = document.getElementById('recon-list');
-  list.innerHTML = '';
+  const existingValues = Array.from(list.querySelectorAll('.recon-inp'), el => el.value);
+
+  const frag = document.createDocumentFragment();
   for (let i = 0; i < k; i++) {
-    list.innerHTML += `
-      <div class="recon-item">
-        <span class="recon-num">Share ${i + 1}</span>
-        <input class="recon-inp" id="ri${i}" type="text" placeholder="aegis-sss-v1:…">
-      </div>`;
+    const item = document.createElement('div');
+    item.className = 'recon-item';
+
+    const label = document.createElement('label');
+    label.className = 'recon-num';
+    label.htmlFor = `ri${i}`;
+    label.textContent = `Share ${i + 1}`;
+
+    const input = document.createElement('input');
+    input.className = 'recon-inp';
+    input.id = `ri${i}`;
+    input.type = 'text';
+    input.placeholder = 'aegis-sss-v1:…';
+    input.autocomplete = 'off';
+    input.autocapitalize = 'off';
+    input.spellcheck = false;
+    input.setAttribute('autocorrect', 'off');
+    if (existingValues[i]) input.value = existingValues[i];
+
+    item.append(label, input);
+    frag.appendChild(item);
   }
+  list.replaceChildren(frag);
 }
 
 function doReconstruct() {
-  const k = parseInt(document.getElementById('recon-k').value);
+  const k = parseInt(document.getElementById('recon-k').value, 10);
   setLoading('recon-btn', true);
   document.getElementById('recon-out-wrap').style.display = 'none';
   try {
-    const points =[];
+    if (Number.isNaN(k) || k < 2 || k > 20) {
+      throw new Error('Number of shares must be between 2 and 20.');
+    }
+
+    const points = [];
     for (let i = 0; i < k; i++) {
       const val = document.getElementById('ri' + i)?.value?.trim();
       if (!val) throw new Error(`Share ${i + 1} is empty.`);
       points.push(decodeShare(val));
     }
 
-    // Check for duplicate x-values
     const xs = points.map(p => p.x);
-    if (new Set(xs).size !== xs.length) throw new Error('Duplicate share indices detected — each share must be unique.');
+    if (new Set(xs).size !== xs.length) {
+      throw new Error('Duplicate share indices detected — each share must be unique.');
+    }
 
-    // All shares must have same data length
     const len = points[0].data.length;
-    if (!points.every(p => p.data.length === len)) throw new Error('Shares have inconsistent lengths — they may be from different secrets.');
+    if (!points.every(p => p.data.length === len)) {
+      throw new Error('Shares have inconsistent lengths — they may be from different secrets.');
+    }
 
     const secretBytes = shamirReconstruct(points);
-    const secret      = new TextDecoder().decode(secretBytes);
+    const secret = new TextDecoder().decode(secretBytes);
 
     document.getElementById('recon-out').textContent = secret;
     document.getElementById('recon-out-wrap').style.display = 'block';
@@ -458,7 +604,21 @@ function doReconstruct() {
   }
 }
 
-// ── Init ──────────────────────────────────────────────────────────────────────
+// ── Event Binding & Init (replaces inline onclick/oninput attributes) ─────────
+document.getElementById('tab-split').addEventListener('click', () => setMode('split'));
+document.getElementById('tab-recon').addEventListener('click', () => setMode('recon'));
+document.getElementById('split-k').addEventListener('input', updateVis);
+document.getElementById('split-n').addEventListener('input', updateVis);
+document.getElementById('split-btn').addEventListener('click', doSplit);
+document.getElementById('download-shares-btn').addEventListener('click', downloadShares);
+document.getElementById('copy-all-btn').addEventListener('click', copyAllShares);
+document.getElementById('load-recon-btn').addEventListener('click', loadSharesToRecon);
+document.getElementById('recon-k').addEventListener('input', renderReconInputs);
+document.getElementById('recon-btn').addEventListener('click', doReconstruct);
+document.getElementById('recon-copy').addEventListener('click', () => {
+  copyText(document.getElementById('recon-out').textContent, 'recon-copy');
+});
+
 updateVis();
 renderReconInputs();
 </script>
