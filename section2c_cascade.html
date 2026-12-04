@@ -14,19 +14,25 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;}
   body{background:var(--bg);color:var(--text);padding:30px;min-height:100vh;}
-  h2{font-size:1.4rem;margin-bottom:6px;}
+  /* Replaced inline wrapper style with .container; promoted h2->h1 and h3->h2 */
+  .container{max-width:700px;margin:0 auto;}
+  h1{font-size:1.4rem;margin-bottom:6px;}
   .subtitle{color:var(--text-muted);font-size:.85rem;margin-bottom:24px;}
   .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:24px;max-width:700px;margin:0 auto;}
   .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
-  .card-header h3{font-size:1.1rem;margin:0;}
+  .card-header h2{font-size:1.1rem;margin:0;}
   .badge{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;background:rgba(34,197,94,.15);color:var(--success);}
   .mode-strip{display:flex;background:#15181e;border-radius:6px;border:1px solid var(--border);overflow:hidden;margin-bottom:22px;}
   .mode-btn{flex:1;padding:10px;text-align:center;cursor:pointer;color:var(--text-muted);font-size:.85rem;font-weight:600;text-transform:uppercase;transition:.2s;border:none;background:none;}
   .mode-btn.active{background:var(--panel);color:var(--primary);border-bottom:2px solid var(--primary);}
   .panel{display:none;} .panel.active{display:block;}
   .fg{margin-bottom:18px;position:relative;}
-  label{display:block;margin-bottom:7px;font-size:.85rem;color:var(--text-muted);font-weight:500;}
-  textarea,input[type=password]{width:100%;padding:11px 38px 11px 11px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.9rem;transition:border-color .2s;resize:vertical;}
+  /* Replaced inline margin-top style on output group */
+  .fg-out{margin-top:16px;}
+  /* Added .field-label for non-input output headings */
+  label,.field-label{display:block;margin-bottom:7px;font-size:.85rem;color:var(--text-muted);font-weight:500;}
+  /* Added input[type="text"] so styling persists when toggleEye reveals password */
+  textarea,input[type="password"],input[type="text"]{width:100%;padding:11px 38px 11px 11px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.9rem;transition:border-color .2s;resize:vertical;}
   textarea{min-height:100px;padding-right:11px;}
   textarea:focus,input:focus{outline:none;border-color:var(--primary);}
   .eye{position:absolute;right:10px;top:33px;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;line-height:1;}
@@ -48,7 +54,7 @@
 
   /* Layer boxes */
   .layer{border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:14px;background:rgba(0,0,0,.2);}
-  .layer-title{font-size:.75rem;text-transform:uppercase;font-weight:700;letter-spacing:.06em;margin-bottom:12px;}
+  .layer-title{font-size:.75rem;text-transform:uppercase;font-weight:700;letter-spacing:.06em;margin-bottom:12px;cursor:pointer;}
   .layer-title.inner{color:#a78bfa;} /* purple */
   .layer-title.outer{color:#38bdf8;} /* sky */
   .layer .fg{margin-bottom:0;}
@@ -61,97 +67,117 @@
 </head>
 <body>
 
-<div style="max-width:700px;margin:0 auto;">
-  <h2>2c — AES-256-GCM Cascade Encryptor</h2>
+<!-- Semantic <main> landmark and valid <h1> -> <h2> heading hierarchy -->
+<main class="container">
+  <h1>2c — AES-256-GCM Cascade Encryptor</h1>
   <p class="subtitle">Two independent AES layers · separate passwords · sequential decryption required</p>
 
-  <div class="card">
+  <section class="card" aria-labelledby="card-heading">
     <div class="card-header">
-      <h3>Cascade Encryptor</h3>
-      <span class="badge">✔ Double Layer</span>
+      <h2 id="card-heading">Cascade Encryptor</h2>
+      <span class="badge"><span aria-hidden="true">✔</span> Double Layer</span>
     </div>
 
-    <!-- Encryption flow diagram -->
-    <div class="flow">
+    <!-- Encryption flow diagram (decorative arrows hidden from screen readers) -->
+    <div class="flow" aria-label="Encryption flow: Plaintext to AES-GCM Password 1 to AES-GCM Password 2 to Base64 Output">
       <span class="flow-box">Plaintext</span>
-      <span class="flow-arrow">→</span>
+      <span class="flow-arrow" aria-hidden="true">→</span>
       <span class="flow-box">AES-GCM (Password 1)</span>
-      <span class="flow-arrow">→</span>
+      <span class="flow-arrow" aria-hidden="true">→</span>
       <span class="flow-box">AES-GCM (Password 2)</span>
-      <span class="flow-arrow">→</span>
+      <span class="flow-arrow" aria-hidden="true">→</span>
       <span class="flow-box">Base64 Output</span>
     </div>
 
-    <div class="mode-strip">
-      <button class="mode-btn active" id="tab-enc" onclick="setMode('enc')">🔒 Encrypt</button>
-      <button class="mode-btn"        id="tab-dec" onclick="setMode('dec')">🔓 Decrypt</button>
+    <!-- Added ARIA tablist/tab semantics, type="button", and data-mode hooks (removed inline onclick) -->
+    <div class="mode-strip" role="tablist" aria-label="Cascade operation mode">
+      <button type="button" class="mode-btn active" id="tab-enc" role="tab" aria-selected="true" aria-controls="panel-enc" data-mode="enc">
+        <span aria-hidden="true">🔒</span> Encrypt
+      </button>
+      <button type="button" class="mode-btn" id="tab-dec" role="tab" aria-selected="false" aria-controls="panel-dec" data-mode="dec">
+        <span aria-hidden="true">🔓</span> Decrypt
+      </button>
     </div>
 
     <!-- ENCRYPT -->
-    <div id="panel-enc" class="panel active">
+    <div id="panel-enc" class="panel active" role="tabpanel" aria-labelledby="tab-enc">
       <div class="fg">
-        <label>Plaintext</label>
-        <textarea id="enc-text" rows="4" placeholder="Enter sensitive text…"></textarea>
+        <!-- Associated label via `for` and hardened textarea against spellcheck/autocomplete leaks -->
+        <label for="enc-text">Plaintext</label>
+        <textarea id="enc-text" rows="4" placeholder="Enter sensitive text…" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
       </div>
 
       <div class="layer">
-        <div class="layer-title inner">🔒 Inner Layer — Password 1 (applied first)</div>
+        <!-- Converted div to associated <label> -->
+        <label for="enc-p1" class="layer-title inner"><span aria-hidden="true">🔒</span> Inner Layer — Password 1 (applied first)</label>
         <div class="fg">
-          <input type="password" id="enc-p1" placeholder="Password 1 — inner AES-256-GCM key">
-          <button class="eye" onclick="toggleEye('enc-p1',this)">👁</button>
+          <input type="password" id="enc-p1" placeholder="Password 1 — inner AES-256-GCM key" autocomplete="new-password" spellcheck="false">
+          <button type="button" class="eye" data-toggle-target="enc-p1" aria-label="Show Password 1" aria-pressed="false">
+            <span aria-hidden="true">👁</span>
+          </button>
         </div>
       </div>
 
       <div class="layer">
-        <div class="layer-title outer">🔐 Outer Layer — Password 2 (applied second)</div>
+        <label for="enc-p2" class="layer-title outer"><span aria-hidden="true">🔐</span> Outer Layer — Password 2 (applied second)</label>
         <div class="fg">
-          <input type="password" id="enc-p2" placeholder="Password 2 — must be different from Password 1">
-          <button class="eye" onclick="toggleEye('enc-p2',this)">👁</button>
+          <input type="password" id="enc-p2" placeholder="Password 2 — must be different from Password 1" autocomplete="new-password" spellcheck="false">
+          <button type="button" class="eye" data-toggle-target="enc-p2" aria-label="Show Password 2" aria-pressed="false">
+            <span aria-hidden="true">👁</span>
+          </button>
         </div>
       </div>
 
-      <button class="btn" id="enc-btn" onclick="doCascadeEncrypt()">
-        <span class="spinner"></span> Apply Cascade Encryption
+      <button type="button" class="btn" id="enc-btn">
+        <span class="spinner" aria-hidden="true"></span> Apply Cascade Encryption
       </button>
-      <div id="enc-status" class="status"></div>
-      <div class="fg" style="margin-top:16px;">
-        <label>Final Ciphertext — Base64</label>
-        <div class="out-box" id="enc-out"></div>
-        <button class="btn btn-sm" id="enc-copy" onclick="copyOut('enc-out','enc-copy')">Copy to clipboard</button>
+      <!-- Added live region for screen-reader status announcements -->
+      <div id="enc-status" class="status" role="status" aria-live="polite"></div>
+
+      <div class="fg fg-out">
+        <!-- Replaced invalid <label> for <div> with .field-label + ARIA region -->
+        <span class="field-label" id="enc-out-label">Final Ciphertext — Base64</span>
+        <div class="out-box" id="enc-out" role="region" aria-labelledby="enc-out-label" aria-live="polite"></div>
+        <button type="button" class="btn btn-sm" id="enc-copy" data-copy-out="enc-out" data-label="Copy to clipboard">Copy to clipboard</button>
       </div>
     </div>
 
     <!-- DECRYPT -->
-    <div id="panel-dec" class="panel">
+    <div id="panel-dec" class="panel" role="tabpanel" aria-labelledby="tab-dec" hidden>
       <div class="fg">
-        <label>Final Ciphertext — Base64</label>
-        <textarea id="dec-text" rows="4" placeholder="Paste the cascaded Base64 ciphertext…"></textarea>
+        <label for="dec-text">Final Ciphertext — Base64</label>
+        <textarea id="dec-text" rows="4" placeholder="Paste the cascaded Base64 ciphertext…" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
       </div>
 
       <div class="layer">
-        <div class="layer-title outer">🔐 Outer Layer — Password 2 (stripped first)</div>
+        <label for="dec-p2" class="layer-title outer"><span aria-hidden="true">🔐</span> Outer Layer — Password 2 (stripped first)</label>
         <div class="fg">
-          <input type="password" id="dec-p2" placeholder="Password 2 — outer layer">
-          <button class="eye" onclick="toggleEye('dec-p2',this)">👁</button>
+          <input type="password" id="dec-p2" placeholder="Password 2 — outer layer" autocomplete="off" spellcheck="false">
+          <button type="button" class="eye" data-toggle-target="dec-p2" aria-label="Show Password 2" aria-pressed="false">
+            <span aria-hidden="true">👁</span>
+          </button>
         </div>
       </div>
 
       <div class="layer">
-        <div class="layer-title inner">🔒 Inner Layer — Password 1 (stripped second)</div>
+        <label for="dec-p1" class="layer-title inner"><span aria-hidden="true">🔒</span> Inner Layer — Password 1 (stripped second)</label>
         <div class="fg">
-          <input type="password" id="dec-p1" placeholder="Password 1 — inner layer">
-          <button class="eye" onclick="toggleEye('dec-p1',this)">👁</button>
+          <input type="password" id="dec-p1" placeholder="Password 1 — inner layer" autocomplete="off" spellcheck="false">
+          <button type="button" class="eye" data-toggle-target="dec-p1" aria-label="Show Password 1" aria-pressed="false">
+            <span aria-hidden="true">👁</span>
+          </button>
         </div>
       </div>
 
-      <button class="btn" id="dec-btn" onclick="doCascadeDecrypt()">
-        <span class="spinner"></span> Decrypt Cascade
+      <button type="button" class="btn" id="dec-btn">
+        <span class="spinner" aria-hidden="true"></span> Decrypt Cascade
       </button>
-      <div id="dec-status" class="status"></div>
-      <div class="fg" style="margin-top:16px;">
-        <label>Decrypted Plaintext</label>
-        <div class="out-box" id="dec-out"></div>
-        <button class="btn btn-sm" id="dec-copy" onclick="copyOut('dec-out','dec-copy')">Copy to clipboard</button>
+      <div id="dec-status" class="status" role="status" aria-live="polite"></div>
+
+      <div class="fg fg-out">
+        <span class="field-label" id="dec-out-label">Decrypted Plaintext</span>
+        <div class="out-box" id="dec-out" role="region" aria-labelledby="dec-out-label" aria-live="polite"></div>
+        <button type="button" class="btn btn-sm" id="dec-copy" data-copy-out="dec-out" data-label="Copy to clipboard">Copy to clipboard</button>
       </div>
     </div>
 
@@ -166,49 +192,105 @@
         there is no key relationship between them.
       </p>
     </details>
-  </div>
-</div>
+  </section>
+</main>
 
 <script>
 // ── UI ───────────────────────────────────────────────────────────────────────
 
 function setMode(m) {
-  document.getElementById('panel-enc').classList.toggle('active', m === 'enc');
-  document.getElementById('panel-dec').classList.toggle('active', m === 'dec');
-  document.getElementById('tab-enc').classList.toggle('active',   m === 'enc');
-  document.getElementById('tab-dec').classList.toggle('active',   m === 'dec');
+  const encActive = m === 'enc';
+  const panelEnc = document.getElementById('panel-enc');
+  const panelDec = document.getElementById('panel-dec');
+  const tabEnc   = document.getElementById('tab-enc');
+  const tabDec   = document.getElementById('tab-dec');
+
+  panelEnc.classList.toggle('active', encActive);
+  panelDec.classList.toggle('active', !encActive);
+  panelEnc.hidden = !encActive;
+  panelDec.hidden = encActive;
+
+  tabEnc.classList.toggle('active', encActive);
+  tabDec.classList.toggle('active', !encActive);
+  tabEnc.setAttribute('aria-selected', String(encActive));
+  tabDec.setAttribute('aria-selected', String(!encActive));
 }
+
 function toggleEye(id, btn) {
   const el = document.getElementById(id);
-  el.type = el.type === 'password' ? 'text' : 'password';
-  btn.textContent = el.type === 'password' ? '👁' : '🙈';
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', String(show));
+  const label = btn.getAttribute('aria-label') || '';
+  btn.setAttribute('aria-label', show ? label.replace('Show', 'Hide') : label.replace('Hide', 'Show'));
+  const icon = btn.querySelector('span[aria-hidden="true"]');
+  if (icon) icon.textContent = show ? '🙈' : '👁';
 }
+
+const _statusTimers = {};
 function showStatus(id, msg, isErr) {
   const el = document.getElementById(id);
+  if (_statusTimers[id]) clearTimeout(_statusTimers[id]);
   el.textContent = msg;
   el.className = 'status ' + (isErr ? 'err' : 'ok');
-  setTimeout(() => { el.style.display = 'none'; }, 7000);
+  /* Reset class instead of setting inline display:none so future messages still show */
+  _statusTimers[id] = setTimeout(() => {
+    el.className = 'status';
+    el.textContent = '';
+  }, 7000);
 }
+
 const _timers = {};
 async function copyOut(outId, btnId) {
   const text = document.getElementById(outId).textContent.trim();
   if (!text) return;
-  await navigator.clipboard.writeText(text);
-  const btn = document.getElementById(btnId), orig = btn.textContent;
+  const btn = document.getElementById(btnId);
+  const orig = btn.dataset.label || 'Copy to clipboard';
+
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    return;
+  }
+
   if (_timers[btnId]) clearInterval(_timers[btnId]);
   let t = 30;
   btn.textContent = `Clearing in ${t}s…`;
-  _timers[btnId] = setInterval(() => {
+  _timers[btnId] = setInterval(async () => {
     t--;
-    if (t <= 0) { clearInterval(_timers[btnId]); navigator.clipboard.writeText(''); btn.textContent = orig; }
-    else btn.textContent = `Clearing in ${t}s…`;
+    if (t <= 0) {
+      clearInterval(_timers[btnId]);
+      try { await navigator.clipboard.writeText(''); } catch { /* ignore unfocused tab */ }
+      btn.textContent = orig;
+    } else {
+      btn.textContent = `Clearing in ${t}s…`;
+    }
   }, 1000);
 }
+
 function setLoading(id, on) {
   const b = document.getElementById(id);
   b.disabled = on;
-  on ? b.classList.add('loading') : b.classList.remove('loading');
+  b.setAttribute('aria-busy', String(on));
+  b.classList.toggle('loading', on);
 }
+
+// ── Event Bindings (replaces inline onclick attributes) ──────────────────────
+
+document.querySelectorAll('.mode-btn[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => setMode(btn.dataset.mode));
+});
+
+document.querySelectorAll('.eye[data-toggle-target]').forEach(btn => {
+  btn.addEventListener('click', () => toggleEye(btn.dataset.toggleTarget, btn));
+});
+
+document.getElementById('enc-btn').addEventListener('click', doCascadeEncrypt);
+document.getElementById('dec-btn').addEventListener('click', doCascadeDecrypt);
+
+document.querySelectorAll('button[data-copy-out]').forEach(btn => {
+  btn.addEventListener('click', () => copyOut(btn.dataset.copyOut, btn.id));
+});
 
 // ── Crypto helpers ───────────────────────────────────────────────────────────
 
@@ -268,9 +350,7 @@ async function doCascadeEncrypt() {
   document.getElementById('enc-out').textContent = '';
 
   try {
-    // Layer 1 — encrypt plaintext with password 1
     const layer1 = await aesEncrypt(p1, new TextEncoder().encode(text));
-    // Layer 2 — encrypt the entire layer1 blob with password 2
     const layer2 = await aesEncrypt(p2, layer1);
 
     document.getElementById('enc-out').textContent = toB64(layer2.buffer);
@@ -295,9 +375,7 @@ async function doCascadeDecrypt() {
   document.getElementById('dec-out').textContent = '';
 
   try {
-    // Peel outer layer with password 2
     const layer1 = await aesDecrypt(p2, fromB64(b64));
-    // Peel inner layer with password 1
     const plain  = await aesDecrypt(p1, layer1);
 
     document.getElementById('dec-out').textContent = new TextDecoder().decode(plain);
