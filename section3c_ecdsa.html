@@ -14,12 +14,14 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;}
   body{background:var(--bg);color:var(--text);padding:30px;min-height:100vh;}
-  h2{font-size:1.4rem;margin-bottom:6px;}
+  /* Adjusted selector for semantic h1 heading */
+  h1{font-size:1.4rem;margin-bottom:6px;}
   .subtitle{color:var(--text-muted);font-size:.85rem;margin-bottom:24px;}
 
   .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:24px;max-width:760px;margin:0 auto 28px;}
   .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
-  .card-header h3{font-size:1.1rem;margin:0;}
+  /* Adjusted selector for semantic h2 card heading */
+  .card-header h2{font-size:1.1rem;margin:0;}
   .badge{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;background:rgba(34,197,94,.15);color:var(--success);}
 
   .mode-strip{display:flex;background:#15181e;border-radius:6px;border:1px solid var(--border);overflow:hidden;margin-bottom:22px;}
@@ -28,7 +30,8 @@
   .panel{display:none;} .panel.active{display:block;}
 
   .fg{margin-bottom:18px;position:relative;}
-  label{display:block;margin-bottom:7px;font-size:.85rem;color:var(--text-muted);font-weight:500;}
+  /* Added .field-label so non-form outputs match label styling semantically */
+  label,.field-label{display:block;margin-bottom:7px;font-size:.85rem;color:var(--text-muted);font-weight:500;}
   textarea,input[type=text],select{width:100%;padding:11px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.9rem;transition:border-color .2s;resize:vertical;}
   textarea:focus,input:focus,select:focus{outline:none;border-color:var(--primary);}
   textarea.mono{font-family:var(--mono);font-size:.78rem;}
@@ -90,27 +93,29 @@
 </style>
 </head>
 <body>
-<div style="max-width:760px;margin:0 auto;">
-  <h2>3c — ECDSA Sign &amp; Verify</h2>
+<!-- Replaced wrapper div with semantic main landmark and proper h1/h2 hierarchy -->
+<main style="max-width:760px;margin:0 auto;">
+  <h1>3c — ECDSA Sign &amp; Verify</h1>
   <p class="subtitle">Elliptic Curve Digital Signature Algorithm · P-256 or P-384 · WebCrypto native</p>
 
   <!-- ── STEP 1: Generate Key Pair ──────────────────────────────────── -->
-  <div class="card">
+  <section class="card" aria-labelledby="step1-heading">
     <div class="card-header">
-      <h3>Step 1 — Generate Signing Key Pair</h3>
+      <h2 id="step1-heading">Step 1 — Generate Signing Key Pair</h2>
       <span class="badge">ECDSA</span>
     </div>
 
     <div class="row-2" style="margin-bottom:16px;">
       <div class="fg" style="margin:0;">
-        <label>Curve</label>
+        <!-- Added for attribute for label-control association -->
+        <label for="curve-select">Curve</label>
         <select id="curve-select">
           <option value="P-256">P-256 (NIST · 128-bit security)</option>
           <option value="P-384">P-384 (NIST · 192-bit security)</option>
         </select>
       </div>
       <div class="fg" style="margin:0;">
-        <label>Hash Algorithm</label>
+        <label for="hash-select">Hash Algorithm</label>
         <select id="hash-select">
           <option value="SHA-256">SHA-256</option>
           <option value="SHA-384">SHA-384</option>
@@ -118,81 +123,91 @@
       </div>
     </div>
 
-    <button class="btn" id="gen-btn" onclick="generateSigningKeys()">
-      <span class="spinner"></span> Generate ECDSA Key Pair
+    <!-- Added type="button" and removed inline onclick -->
+    <button type="button" class="btn" id="gen-btn">
+      <span class="spinner" aria-hidden="true"></span> Generate ECDSA Key Pair
     </button>
-    <div id="gen-status" class="status"></div>
+    <!-- Added live region semantics -->
+    <div id="gen-status" class="status" role="status" aria-live="polite"></div>
 
     <div id="key-display" style="display:none;margin-top:4px;">
       <div class="key-grid">
         <div class="key-box">
-          <div class="key-box-title pub">🔓 Public Key (SPKI)</div>
+          <div class="key-box-title pub"><span aria-hidden="true">🔓</span> Public Key (SPKI)</div>
           <div class="key-pem" id="pub-pem"></div>
         </div>
         <div class="key-box">
-          <div class="key-box-title priv">🔑 Private Key (PKCS#8)</div>
+          <div class="key-box-title priv"><span aria-hidden="true">🔑</span> Private Key (PKCS#8)</div>
           <div class="key-pem" id="priv-pem"></div>
         </div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-sm" onclick="downloadPem('pub-pem','ecdsa_public.pem')">⬇ Public Key</button>
-        <button class="btn btn-sm" onclick="downloadPem('priv-pem','ecdsa_private.pem')">⬇ Private Key</button>
-        <button class="btn btn-sm" id="copy-pub-btn" onclick="copyText(document.getElementById('pub-pem').textContent,'copy-pub-btn')">Copy Public Key</button>
-        <button class="btn btn-sm btn-danger" onclick="clearKeys()">🗑 Clear</button>
+        <button type="button" class="btn btn-sm" id="dl-pub-btn"><span aria-hidden="true">⬇</span> Public Key</button>
+        <button type="button" class="btn btn-sm" id="dl-priv-btn"><span aria-hidden="true">⬇</span> Private Key</button>
+        <button type="button" class="btn btn-sm" id="copy-pub-btn">Copy Public Key</button>
+        <button type="button" class="btn btn-sm btn-danger" id="clear-keys-btn"><span aria-hidden="true">🗑</span> Clear</button>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- ── STEP 2: Sign & Verify ─────────────────────────────────────── -->
-  <div class="card">
+  <section class="card" aria-labelledby="step2-heading">
     <div class="card-header">
-      <h3>Step 2 — Sign &amp; Verify</h3>
+      <h2 id="step2-heading">Step 2 — Sign &amp; Verify</h2>
       <span class="badge">Non-repudiation</span>
     </div>
 
-    <div class="mode-strip">
-      <button class="mode-btn active" id="tab-sign" onclick="setMode('sign')">✍️ Sign</button>
-      <button class="mode-btn"        id="tab-verify" onclick="setMode('verify')">✅ Verify</button>
+    <!-- Added ARIA tablist/tab semantics -->
+    <div class="mode-strip" role="tablist" aria-label="ECDSA operation mode">
+      <button type="button" class="mode-btn active" id="tab-sign" role="tab" aria-selected="true" aria-controls="panel-sign">
+        <span aria-hidden="true">✍️</span> Sign
+      </button>
+      <button type="button" class="mode-btn" id="tab-verify" role="tab" aria-selected="false" aria-controls="panel-verify">
+        <span aria-hidden="true">✅</span> Verify
+      </button>
     </div>
 
     <!-- SIGN PANEL -->
-    <div id="panel-sign" class="panel active">
+    <div id="panel-sign" class="panel active" role="tabpanel" aria-labelledby="tab-sign">
       <div class="fg">
-        <label>Private Key (PEM — PKCS#8)</label>
+        <label for="sign-privkey">Private Key (PEM — PKCS#8)</label>
+        <!-- Added autocomplete/spellcheck protections for sensitive key input -->
         <textarea id="sign-privkey" class="mono" rows="5"
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
           placeholder="-----BEGIN PRIVATE KEY-----&#10;Paste or generate above…&#10;-----END PRIVATE KEY-----"></textarea>
       </div>
       <div class="fg">
-        <label>Message to sign</label>
+        <label for="sign-msg">Message to sign</label>
         <textarea id="sign-msg" rows="4" placeholder="Enter the message you want to sign…"></textarea>
       </div>
       <div class="row-2" style="margin-bottom:16px;">
         <div class="fg" style="margin:0;">
-          <label>Curve</label>
+          <label for="sign-curve">Curve</label>
           <select id="sign-curve">
             <option value="P-256">P-256</option>
             <option value="P-384">P-384</option>
           </select>
         </div>
         <div class="fg" style="margin:0;">
-          <label>Hash</label>
+          <label for="sign-hash">Hash</label>
           <select id="sign-hash">
             <option value="SHA-256">SHA-256</option>
             <option value="SHA-384">SHA-384</option>
           </select>
         </div>
       </div>
-      <button class="btn" id="sign-btn" onclick="doSign()">
-        <span class="spinner"></span> Sign Message
+      <button type="button" class="btn" id="sign-btn">
+        <span class="spinner" aria-hidden="true"></span> Sign Message
       </button>
-      <div id="sign-status" class="status"></div>
+      <div id="sign-status" class="status" role="status" aria-live="polite"></div>
 
       <div class="fg" style="margin-top:16px;">
-        <label>Signature — Hex</label>
-        <div class="out-box" id="sign-out"></div>
+        <!-- Replaced non-form <label> with semantic .field-label + region -->
+        <div class="field-label" id="sign-out-label">Signature — Hex</div>
+        <div class="out-box" id="sign-out" role="region" aria-labelledby="sign-out-label"></div>
         <div class="btn-row">
-          <button class="btn btn-sm" id="sig-copy" onclick="copyText(document.getElementById('sign-out').textContent,'sig-copy')">Copy signature</button>
-          <button class="btn btn-sm" id="fill-verify-btn" onclick="fillVerifyForm()">→ Send to Verify tab</button>
+          <button type="button" class="btn btn-sm" id="sig-copy">Copy signature</button>
+          <button type="button" class="btn btn-sm" id="fill-verify-btn">→ Send to Verify tab</button>
         </div>
       </div>
 
@@ -202,50 +217,54 @@
         <div class="sig-row"><span class="sig-label">Curve:</span><span class="sig-val" id="si-curve"></span></div>
         <div class="sig-row"><span class="sig-label">Hash:</span><span class="sig-val" id="si-hash"></span></div>
         <div class="sig-row"><span class="sig-label">Sig length:</span><span class="sig-val" id="si-len"></span></div>
-        <div class="sig-row"><span class="sig-label">Msg SHA-256:</span><span class="sig-val" id="si-msghash"></span></div>
+        <!-- Added id so label dynamically matches SHA-256 or SHA-384 -->
+        <div class="sig-row"><span class="sig-label" id="si-msghash-label">Msg SHA-256:</span><span class="sig-val" id="si-msghash"></span></div>
       </div>
     </div>
 
     <!-- VERIFY PANEL -->
-    <div id="panel-verify" class="panel">
+    <div id="panel-verify" class="panel" role="tabpanel" aria-labelledby="tab-verify">
       <div class="fg">
-        <label>Public Key (PEM — SPKI)</label>
+        <label for="verify-pubkey">Public Key (PEM — SPKI)</label>
         <textarea id="verify-pubkey" class="mono" rows="5"
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
           placeholder="-----BEGIN PUBLIC KEY-----&#10;Paste the signer's public key…&#10;-----END PUBLIC KEY-----"></textarea>
       </div>
       <div class="fg">
-        <label>Original Message</label>
+        <label for="verify-msg">Original Message</label>
         <textarea id="verify-msg" rows="3" placeholder="The original message that was signed…"></textarea>
       </div>
       <div class="fg">
-        <label>Signature — Hex</label>
-        <textarea id="verify-sig" class="mono" rows="3" placeholder="Paste the hex signature…"></textarea>
+        <label for="verify-sig">Signature — Hex</label>
+        <textarea id="verify-sig" class="mono" rows="3"
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          placeholder="Paste the hex signature…"></textarea>
       </div>
       <div class="row-2" style="margin-bottom:16px;">
         <div class="fg" style="margin:0;">
-          <label>Curve</label>
+          <label for="verify-curve">Curve</label>
           <select id="verify-curve">
             <option value="P-256">P-256</option>
             <option value="P-384">P-384</option>
           </select>
         </div>
         <div class="fg" style="margin:0;">
-          <label>Hash</label>
+          <label for="verify-hash">Hash</label>
           <select id="verify-hash">
             <option value="SHA-256">SHA-256</option>
             <option value="SHA-384">SHA-384</option>
           </select>
         </div>
       </div>
-      <button class="btn" id="verify-btn" onclick="doVerify()">
-        <span class="spinner"></span> Verify Signature
+      <button type="button" class="btn" id="verify-btn">
+        <span class="spinner" aria-hidden="true"></span> Verify Signature
       </button>
-      <div id="verify-status" class="status"></div>
+      <div id="verify-status" class="status" role="status" aria-live="polite"></div>
 
-      <div class="verify-result" id="verify-result">
-        <div class="verify-icon" id="verify-icon"></div>
+      <div class="verify-result" id="verify-result" role="status" aria-live="polite">
+        <div class="verify-icon" id="verify-icon" aria-hidden="true"></div>
         <div class="verify-label" id="verify-label-text"></div>
-        <div class="verify-sub"  id="verify-sub-text"></div>
+        <div class="verify-sub" id="verify-sub-text"></div>
       </div>
     </div>
 
@@ -261,8 +280,8 @@
         This enables <strong>non-repudiation</strong>: the signer cannot later deny having signed the message.
       </p>
     </details>
-  </div>
-</div>
+  </section>
+</main>
 
 <script>
 // ── State ────────────────────────────────────────────────────────────────────
@@ -270,71 +289,147 @@ let _keyPair    = null;
 let _lastSigHex = '';
 let _lastMsg    = '';
 let _lastPubPem = '';
+const _statusTimers = {};
 
 // ── UI helpers ────────────────────────────────────────────────────────────────
 function setMode(m) {
-  document.getElementById('panel-sign').classList.toggle('active',   m === 'sign');
-  document.getElementById('panel-verify').classList.toggle('active', m === 'verify');
-  document.getElementById('tab-sign').classList.toggle('active',     m === 'sign');
-  document.getElementById('tab-verify').classList.toggle('active',   m === 'verify');
+  const isSign = m === 'sign';
+  document.getElementById('panel-sign').classList.toggle('active', isSign);
+  document.getElementById('panel-verify').classList.toggle('active', !isSign);
+
+  const tabSign   = document.getElementById('tab-sign');
+  const tabVerify = document.getElementById('tab-verify');
+  tabSign.classList.toggle('active', isSign);
+  tabVerify.classList.toggle('active', !isSign);
+  // Keep ARIA tab state synchronized
+  tabSign.setAttribute('aria-selected', String(isSign));
+  tabVerify.setAttribute('aria-selected', String(!isSign));
 }
+
 function showStatus(id, msg, isErr) {
   const el = document.getElementById(id);
+  if (_statusTimers[id]) clearTimeout(_statusTimers[id]);
   el.textContent = msg;
+  // Reset via className only (avoid inline display:none overriding .status.ok/.err)
   el.className = 'status ' + (isErr ? 'err' : 'ok');
-  setTimeout(() => { el.style.display = 'none'; }, 8000);
+  _statusTimers[id] = setTimeout(() => {
+    el.className = 'status';
+    el.textContent = '';
+  }, 8000);
 }
+
 function setLoading(id, on) {
   const b = document.getElementById(id);
   b.disabled = on;
   on ? b.classList.add('loading') : b.classList.remove('loading');
 }
+
 const _ct = {};
-function copyText(text, btnId) {
+async function copyText(text, btnId) {
   text = text ? text.trim() : '';
   if (!text) return;
-  navigator.clipboard.writeText(text);
-  const btn = document.getElementById(btnId), orig = btn.textContent;
+  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+    return;
+  }
+  const btn = document.getElementById(btnId);
+  // Store original button label once so rapid clicks don't overwrite it with countdown text
+  if (!btn.dataset.origText) {
+    btn.dataset.origText = btn.textContent;
+  }
+  const orig = btn.dataset.origText;
+
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    return;
+  }
+
   if (_ct[btnId]) clearInterval(_ct[btnId]);
   let t = 30;
   btn.textContent = `Clearing in ${t}s…`;
   _ct[btnId] = setInterval(() => {
     t--;
-    if (t <= 0) { clearInterval(_ct[btnId]); navigator.clipboard.writeText(''); btn.textContent = orig; }
-    else btn.textContent = `Clearing in ${t}s…`;
+    if (t <= 0) {
+      clearInterval(_ct[btnId]);
+      delete _ct[btnId];
+      // Prevent unhandled rejection if document lacks focus when timer fires
+      navigator.clipboard.writeText('').catch(() => {});
+      btn.textContent = orig;
+    } else {
+      btn.textContent = `Clearing in ${t}s…`;
+    }
   }, 1000);
 }
 
 // ── Encoding helpers ──────────────────────────────────────────────────────────
 function bufToHex(buf) {
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
+
 function hexToBuf(hex) {
-  hex = hex.trim().replace(/\s/g,'');
-  const bytes = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.substr(i*2,2),16);
+  const clean = hex.trim().replace(/\s+/g, '');
+  // Strictly validate non-empty, even-length hex before parsing
+  if (!clean || clean.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(clean)) {
+    throw new Error('Signature hex is malformed.');
+  }
+  const bytes = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  }
   return bytes.buffer;
 }
+
 function arrayBufferToPem(buffer, label) {
-  const b64 = btoa(String.fromCharCode(...new Uint8Array(buffer)));
-  return `-----BEGIN ${label}-----\n${b64.match(/.{1,64}/g).join('\n')}\n-----END ${label}-----`;
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  const b64 = btoa(binary);
+  const lines = b64.match(/.{1,64}/g) || [];
+  return `-----BEGIN ${label}-----\n${lines.join('\n')}\n-----END ${label}-----`;
 }
+
 function pemToArrayBuffer(pem) {
-  const b64 = pem.replace(/-----BEGIN [^-]+-----/,'').replace(/-----END [^-]+-----/,'').replace(/\s/g,'');
+  const b64 = pem
+    .replace(/-----BEGIN [^-]+-----/g, '')
+    .replace(/-----END [^-]+-----/g, '')
+    .replace(/\s+/g, '');
+  if (!b64) {
+    throw new Error('PEM input is empty or invalid.');
+  }
   return Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
 }
+
 function downloadPem(elId, filename) {
   const text = document.getElementById(elId).textContent.trim();
   if (!text) return;
-  const url = URL.createObjectURL(new Blob([text], { type:'text/plain' }));
-  const a = document.createElement('a'); a.href=url; a.download=filename; a.click();
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
+
 function clearKeys() {
-  _keyPair = null;
+  _keyPair    = null;
+  _lastPubPem = '';
+  _lastSigHex = '';
+  _lastMsg    = '';
   document.getElementById('pub-pem').textContent  = '';
   document.getElementById('priv-pem').textContent = '';
   document.getElementById('key-display').style.display = 'none';
+  // Purge auto-filled private key and signature outputs
+  document.getElementById('sign-privkey').value   = '';
+  document.getElementById('sign-out').textContent = '';
+  document.getElementById('sig-info').style.display = 'none';
+}
+
+function ensureWebCrypto() {
+  if (!window.crypto || !window.crypto.subtle) {
+    throw new Error('WebCrypto API requires a secure context (HTTPS or localhost).');
+  }
 }
 
 // ── Step 1: Generate ECDSA key pair ──────────────────────────────────────────
@@ -344,6 +439,7 @@ async function generateSigningKeys() {
 
   setLoading('gen-btn', true);
   try {
+    ensureWebCrypto();
     _keyPair = await crypto.subtle.generateKey(
       { name: 'ECDSA', namedCurve: curve },
       true,
@@ -389,6 +485,7 @@ async function doSign() {
   document.getElementById('sig-info').style.display = 'none';
 
   try {
+    ensureWebCrypto();
     const privKey = await crypto.subtle.importKey(
       'pkcs8',
       pemToArrayBuffer(pemText),
@@ -410,11 +507,12 @@ async function doSign() {
 
     document.getElementById('sign-out').textContent = sigHex;
 
-    // Fill breakdown
+    // Fill breakdown (including dynamic hash algorithm label)
     document.getElementById('si-algo').textContent  = 'ECDSA';
     document.getElementById('si-curve').textContent = curve;
     document.getElementById('si-hash').textContent  = hash;
-    document.getElementById('si-len').textContent   = `${sigBuf.byteLength} bytes (${sigBuf.byteLength*8} bits)`;
+    document.getElementById('si-len').textContent   = `${sigBuf.byteLength} bytes (${sigBuf.byteLength * 8} bits)`;
+    document.getElementById('si-msghash-label').textContent = `Msg ${hash}:`;
     document.getElementById('si-msghash').textContent = digestHex;
     document.getElementById('sig-info').style.display = 'block';
 
@@ -451,9 +549,11 @@ async function doVerify() {
 
   setLoading('verify-btn', true);
   const resultEl = document.getElementById('verify-result');
-  resultEl.style.display = 'none';
+  // Reset visibility via className only (removed inline style.display = 'none' bug)
+  resultEl.className = 'verify-result';
 
   try {
+    ensureWebCrypto();
     const pubKey = await crypto.subtle.importKey(
       'spki',
       pemToArrayBuffer(pemText),
@@ -463,12 +563,7 @@ async function doVerify() {
     );
 
     const msgBytes = new TextEncoder().encode(msg);
-    let sigBuf;
-    try {
-      sigBuf = hexToBuf(sigHex);
-    } catch (_) {
-      throw new Error('Signature hex is malformed.');
-    }
+    const sigBuf   = hexToBuf(sigHex);
 
     const isValid = await crypto.subtle.verify(
       { name: 'ECDSA', hash },
@@ -497,10 +592,9 @@ async function doVerify() {
     }
     showStatus('verify-status', isValid ? '✔ Verification passed.' : '✖ Verification failed.', !isValid);
   } catch (e) {
-    const resultEl = document.getElementById('verify-result');
     resultEl.className = 'verify-result invalid';
-    document.getElementById('verify-icon').textContent      = '⚠️';
-    document.getElementById('verify-label-text').className  = 'verify-label invalid';
+    document.getElementById('verify-icon').textContent       = '⚠️';
+    document.getElementById('verify-label-text').className   = 'verify-label invalid';
     document.getElementById('verify-label-text').textContent = 'Verification Error';
     document.getElementById('verify-sub-text').textContent   = e.message;
     showStatus('verify-status', 'Error during verification: ' + e.message, true);
@@ -508,6 +602,19 @@ async function doVerify() {
     setLoading('verify-btn', false);
   }
 }
+
+// ── Event Binding (replaces inline onclick handlers) ─────────────────────────
+document.getElementById('gen-btn').addEventListener('click', generateSigningKeys);
+document.getElementById('dl-pub-btn').addEventListener('click', () => downloadPem('pub-pem', 'ecdsa_public.pem'));
+document.getElementById('dl-priv-btn').addEventListener('click', () => downloadPem('priv-pem', 'ecdsa_private.pem'));
+document.getElementById('copy-pub-btn').addEventListener('click', () => copyText(document.getElementById('pub-pem').textContent, 'copy-pub-btn'));
+document.getElementById('clear-keys-btn').addEventListener('click', clearKeys);
+document.getElementById('tab-sign').addEventListener('click', () => setMode('sign'));
+document.getElementById('tab-verify').addEventListener('click', () => setMode('verify'));
+document.getElementById('sign-btn').addEventListener('click', doSign);
+document.getElementById('sig-copy').addEventListener('click', () => copyText(document.getElementById('sign-out').textContent, 'sig-copy'));
+document.getElementById('fill-verify-btn').addEventListener('click', fillVerifyForm);
+document.getElementById('verify-btn').addEventListener('click', doVerify);
 </script>
 </body>
 </html>
