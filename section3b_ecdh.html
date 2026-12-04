@@ -15,20 +15,23 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif;}
   body{background:var(--bg);color:var(--text);padding:30px;min-height:100vh;}
-  h2{font-size:1.4rem;margin-bottom:6px;}
+  /* Promoted page title to h1 and card titles to h2 for valid heading hierarchy */
+  h1{font-size:1.4rem;margin-bottom:6px;}
   .subtitle{color:var(--text-muted);font-size:.85rem;margin-bottom:24px;}
 
   .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:24px;max-width:820px;margin:0 auto 28px;}
   .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
-  .card-header h3{font-size:1.1rem;margin:0;}
+  .card-header h2{font-size:1.1rem;margin:0;}
   .badge{padding:3px 10px;border-radius:20px;font-size:.7rem;font-weight:700;text-transform:uppercase;background:rgba(34,197,94,.15);color:var(--success);}
 
   .fg{margin-bottom:16px;position:relative;}
   label{display:block;margin-bottom:6px;font-size:.83rem;color:var(--text-muted);font-weight:500;}
   textarea{width:100%;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:.88rem;resize:vertical;font-family:var(--mono);}
   textarea:focus{outline:none;border-color:var(--primary);}
+  textarea:focus-visible,.btn:focus-visible,details summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
 
-  .out-box{font-family:var(--mono);font-size:.75rem;background:var(--bg);border:1px solid var(--border);padding:10px;border-radius:6px;word-break:break-all;min-height:40px;white-space:pre-wrap;overflow-x:auto;color:var(--text-muted);}
+  /* Added display:block so native <output> elements render identically to previous <div> boxes */
+  .out-box{display:block;font-family:var(--mono);font-size:.75rem;background:var(--bg);border:1px solid var(--border);padding:10px;border-radius:6px;word-break:break-all;min-height:40px;white-space:pre-wrap;overflow-x:auto;color:var(--text-muted);}
 
   .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;background:var(--primary);color:#fff;border:none;border-radius:6px;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .2s;}
   .btn:hover{background:var(--primary-hover);}
@@ -61,7 +64,7 @@
   .hs-step:last-child{border-bottom:none;}
   .hs-num{min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;background:rgba(59,130,246,.15);color:var(--primary);border:1px solid rgba(59,130,246,.3);}
   .hs-num.done{background:rgba(34,197,94,.15);color:var(--success);border-color:rgba(34,197,94,.3);}
-  .hs-body{}
+  /* Removed empty .hs-body{} ruleset */
   .hs-title{font-size:.85rem;font-weight:600;margin-bottom:3px;}
   .hs-desc{font-size:.78rem;color:var(--text-muted);line-height:1.5;}
   .hs-value{font-family:var(--mono);font-size:.73rem;color:var(--primary);word-break:break-all;margin-top:5px;padding:6px 8px;background:rgba(0,0,0,.25);border-radius:4px;}
@@ -78,14 +81,15 @@
 </style>
 </head>
 <body>
-<div style="max-width:820px;margin:0 auto;">
-  <h2>3b — ECDH Key Exchange Simulator</h2>
-  <p class="subtitle">P-256 elliptic curve · Alice &amp; Bob derive an identical shared secret independently · AES-GCM message encryption</p>
+<!-- Replaced wrapper <div> with semantic <main> landmark -->
+<main style="max-width:820px;margin:0 auto;">
+  <h1>3b — ECDH Key Exchange Simulator</h1>
+  <p class="subtitle">P-256 elliptic curve · Alice &amp; Bob derive an identical shared secret independently · HKDF-SHA-256 + AES-256-GCM encryption</p>
 
   <!-- ── STEP 1: Generate Key Pairs ────────────────────────────────── -->
-  <div class="card">
+  <section class="card" aria-labelledby="step1-heading">
     <div class="card-header">
-      <h3>Step 1 — Generate Key Pairs</h3>
+      <h2 id="step1-heading">Step 1 — Generate Key Pairs</h2>
       <span class="badge">ECDH · P-256</span>
     </div>
     <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:16px;">
@@ -93,103 +97,107 @@
     </p>
     <div class="party-grid">
       <div class="party-card alice">
-        <div class="party-name alice">👩 Alice</div>
-        <button class="btn" id="alice-gen-btn" onclick="genParty('alice')">
-          <span class="spinner"></span> Generate Alice's Keys
+        <div class="party-name alice"><span aria-hidden="true">👩</span> Alice</div>
+        <!-- Removed inline onclick; added type="button" -->
+        <button type="button" class="btn" id="alice-gen-btn">
+          <span class="spinner" aria-hidden="true"></span> Generate Alice's Keys
         </button>
-        <div id="alice-gen-status" class="status"></div>
+        <!-- Added role="status" and aria-live="polite" -->
+        <div id="alice-gen-status" class="status" role="status" aria-live="polite"></div>
         <div class="fg" style="margin-top:12px;">
-          <label>Alice's Public Key (SPKI)</label>
-          <div class="out-box" id="alice-pub-out" style="min-height:60px;"></div>
+          <!-- Associated label with native <output> element -->
+          <label for="alice-pub-out">Alice's Public Key (SPKI)</label>
+          <output class="out-box" id="alice-pub-out" style="min-height:60px;"></output>
         </div>
       </div>
       <div class="party-card bob">
-        <div class="party-name bob">👨 Bob</div>
-        <button class="btn" id="bob-gen-btn" onclick="genParty('bob')">
-          <span class="spinner"></span> Generate Bob's Keys
+        <div class="party-name bob"><span aria-hidden="true">👨</span> Bob</div>
+        <button type="button" class="btn" id="bob-gen-btn">
+          <span class="spinner" aria-hidden="true"></span> Generate Bob's Keys
         </button>
-        <div id="bob-gen-status" class="status"></div>
+        <div id="bob-gen-status" class="status" role="status" aria-live="polite"></div>
         <div class="fg" style="margin-top:12px;">
-          <label>Bob's Public Key (SPKI)</label>
-          <div class="out-box" id="bob-pub-out" style="min-height:60px;"></div>
+          <label for="bob-pub-out">Bob's Public Key (SPKI)</label>
+          <output class="out-box" id="bob-pub-out" style="min-height:60px;"></output>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- ── STEP 2: Derive Shared Secret ──────────────────────────────── -->
-  <div class="card">
+  <section class="card" aria-labelledby="step2-heading">
     <div class="card-header">
-      <h3>Step 2 — Derive Shared Secret</h3>
-      <span class="badge">Key Agreement</span>
+      <h2 id="step2-heading">Step 2 — Derive Shared Secret</h2>
+      <span class="badge">ECDH + HKDF-SHA-256</span>
     </div>
     <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:16px;">
-      Each party uses <em>their own private key</em> + <em>the other's public key</em> to derive the <strong>same shared secret</strong> — without ever transmitting it.
+      Each party uses <em>their own private key</em> + <em>the other's public key</em> to derive the <strong>same shared secret</strong> — without ever transmitting it — and stretches it via <strong>HKDF-SHA-256</strong> into an AES-256-GCM key.
     </p>
-    <button class="btn" id="derive-btn" onclick="deriveSharedSecrets()">
-      <span class="spinner"></span> Derive Shared Secrets
+    <button type="button" class="btn" id="derive-btn">
+      <span class="spinner" aria-hidden="true"></span> Derive Shared Secrets
     </button>
-    <div id="derive-status" class="status"></div>
+    <div id="derive-status" class="status" role="status" aria-live="polite"></div>
 
     <div id="secret-display" style="display:none;margin-top:16px;">
       <div class="secret-match">
-        <div class="secret-match-title">✅ Both parties derived the same shared secret:</div>
+        <div class="secret-match-title"><span aria-hidden="true">✅</span> Both parties derived the same shared secret:</div>
         <div class="secret-val" id="shared-secret-hex"></div>
       </div>
       <div class="party-grid">
         <div>
-          <label style="color:var(--alice);">Alice's derived secret (hex)</label>
-          <div class="out-box" id="alice-secret-out"></div>
+          <label for="alice-secret-out" style="color:var(--alice);">Alice's derived secret (hex)</label>
+          <output class="out-box" id="alice-secret-out"></output>
         </div>
         <div>
-          <label style="color:var(--bob);">Bob's derived secret (hex)</label>
-          <div class="out-box" id="bob-secret-out"></div>
+          <label for="bob-secret-out" style="color:var(--bob);">Bob's derived secret (hex)</label>
+          <output class="out-box" id="bob-secret-out"></output>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
   <!-- ── STEP 3: Encrypt a Message ─────────────────────────────────── -->
-  <div class="card">
+  <section class="card" aria-labelledby="step3-heading">
     <div class="card-header">
-      <h3>Step 3 — Encrypt &amp; Decrypt a Message</h3>
+      <h2 id="step3-heading">Step 3 — Encrypt &amp; Decrypt a Message</h2>
       <span class="badge">AES-256-GCM</span>
     </div>
     <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:16px;">
-      The shared secret is used as the key material for <strong>AES-256-GCM</strong>. Either party can encrypt and the other can decrypt — without exchanging any password.
+      The HKDF-derived key is used for <strong>AES-256-GCM</strong>. Alice can encrypt and Bob can decrypt independently — without exchanging any password.
     </p>
 
     <div class="fg">
-      <label>Message to encrypt (Alice → Bob)</label>
-      <textarea id="msg-text" rows="3" placeholder="Type a secret message…"></textarea>
+      <!-- Added for="msg-text" and privacy/autocomplete safeguards for sensitive plaintext -->
+      <label for="msg-text">Message to encrypt (Alice → Bob)</label>
+      <textarea id="msg-text" rows="3" placeholder="Type a secret message…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
     </div>
     <div class="btn-row" style="margin-bottom:16px;">
-      <button class="btn" id="msg-enc-btn" onclick="encryptMessage()">
-        <span class="spinner"></span> Encrypt with Shared Secret
+      <button type="button" class="btn" id="msg-enc-btn">
+        <span class="spinner" aria-hidden="true"></span> Encrypt (Alice)
       </button>
-      <button class="btn" id="msg-dec-btn" onclick="decryptMessage()" style="background:transparent;border:1px solid var(--success);color:var(--success);">
-        <span class="spinner"></span> Decrypt with Shared Secret
+      <button type="button" class="btn" id="msg-dec-btn" style="background:transparent;border:1px solid var(--success);color:var(--success);">
+        <span class="spinner" aria-hidden="true"></span> Decrypt (Bob)
       </button>
     </div>
-    <div id="msg-status" class="status"></div>
+    <div id="msg-status" class="status" role="status" aria-live="polite"></div>
 
     <div class="fg">
-      <label>Ciphertext (Base64 — can be sent over an insecure channel)</label>
-      <div class="out-box" id="msg-ct-out"></div>
+      <label for="msg-ct-out">Ciphertext (Base64 — can be sent over an insecure channel)</label>
+      <output class="out-box" id="msg-ct-out"></output>
       <div class="btn-row">
-        <button class="btn btn-sm" id="ct-copy" onclick="copyText(document.getElementById('msg-ct-out').textContent,'ct-copy')">Copy ciphertext</button>
+        <button type="button" class="btn btn-sm" id="ct-copy">Copy ciphertext</button>
       </div>
     </div>
     <div class="fg">
-      <label>Decrypted Message</label>
-      <div class="out-box" id="msg-plain-out"></div>
+      <label for="msg-plain-out">Decrypted Message</label>
+      <output class="out-box" id="msg-plain-out"></output>
     </div>
-  </div>
+  </section>
 
   <!-- ── STEP 4: Handshake Visualisation ───────────────────────────── -->
-  <div class="card">
+  <section class="card" aria-labelledby="step4-heading">
     <div class="card-header">
-      <h3>Step 4 — Handshake Visualisation</h3>
+      <h2 id="step4-heading">Step 4 — Handshake Visualisation</h2>
       <span class="badge">Audit Trail</span>
     </div>
     <div class="handshake" id="hs-log">
@@ -197,7 +205,7 @@
         <div class="hs-num" id="hs1-num">1</div>
         <div class="hs-body">
           <div class="hs-title">Alice generates ECDH key pair</div>
-          <div class="hs-desc">Alice creates a private scalar <em>a</em> and public point <em>A = a·G</em> on P-256.</div>
+          <div class="hs-desc">Alice creates a non-extractable private scalar <em>a</em> and public point <em>A = a·G</em> on P-256.</div>
           <div class="hs-value" id="hs1-val">—</div>
         </div>
       </div>
@@ -205,7 +213,7 @@
         <div class="hs-num" id="hs2-num">2</div>
         <div class="hs-body">
           <div class="hs-title">Bob generates ECDH key pair</div>
-          <div class="hs-desc">Bob creates a private scalar <em>b</em> and public point <em>B = b·G</em> on P-256.</div>
+          <div class="hs-desc">Bob creates a non-extractable private scalar <em>b</em> and public point <em>B = b·G</em> on P-256.</div>
           <div class="hs-value" id="hs2-val">—</div>
         </div>
       </div>
@@ -220,21 +228,21 @@
       <div class="hs-step">
         <div class="hs-num" id="hs4-num">4</div>
         <div class="hs-body">
-          <div class="hs-title">Shared secret derived independently</div>
-          <div class="hs-desc">Alice computes <em>a·B</em>; Bob computes <em>b·A</em>. Both equal <em>ab·G</em> — the same point.</div>
+          <div class="hs-title">Shared secret &amp; HKDF key derived independently</div>
+          <div class="hs-desc">Alice computes <em>a·B</em>; Bob computes <em>b·A</em>. Both derive the same AES-256-GCM key via HKDF-SHA-256.</div>
           <div class="hs-value" id="hs4-val">—</div>
         </div>
       </div>
       <div class="hs-step">
         <div class="hs-num" id="hs5-num">5</div>
         <div class="hs-body">
-          <div class="hs-title">Shared secret used as AES-256-GCM key</div>
-          <div class="hs-desc">The raw shared secret bytes are used directly as the AES-GCM key. Message is encrypted/decrypted by either party.</div>
+          <div class="hs-title">Message encrypted &amp; authenticated with AES-256-GCM</div>
+          <div class="hs-desc">Alice encrypts with a fresh 96-bit IV using her HKDF-derived key; Bob decrypts with his independently derived key.</div>
           <div class="hs-value" id="hs5-val">—</div>
         </div>
       </div>
     </div>
-  </div>
+  </section>
 
   <details style="max-width:820px;margin:0 auto 30px;">
     <summary>How ECDH works</summary>
@@ -246,60 +254,90 @@
       the same curve point — the shared secret.
       An eavesdropper who intercepts both public keys cannot compute the secret without solving the
       <em>elliptic curve discrete logarithm problem</em> (considered computationally infeasible).
-      The raw shared secret is used as AES-256-GCM key material here to demonstrate hybrid encryption.
+      Both parties then pass the raw shared secret through <strong>HKDF-SHA-256</strong> to derive a uniformly distributed <strong>AES-256-GCM</strong> key.
     </p>
   </details>
-</div>
+</main>
 
 <script>
 // ── State ─────────────────────────────────────────────────────────────────────
+const HKDF_INFO = new TextEncoder().encode('Aegis-ECDH-P256-AES256GCM');
+
 const state = {
-  alice: { keyPair: null, pubHex: null },
-  bob:   { keyPair: null, pubHex: null },
-  sharedKeyRaw: null,   // CryptoKey (AES-GCM) derived from shared ECDH secret
+  alice: { keyPair: null, pubHex: null, aesKey: null },
+  bob:   { keyPair: null, pubHex: null, aesKey: null },
   ciphertext: null      // last encrypted payload (Uint8Array) for decryption
 };
 
 // ── UI helpers ────────────────────────────────────────────────────────────────
+const _statusTimers = {};
 function showStatus(id, msg, isErr) {
   const el = document.getElementById(id);
+  if (_statusTimers[id]) clearTimeout(_statusTimers[id]);
   el.textContent = msg;
   el.className = 'status ' + (isErr ? 'err' : 'ok');
-  setTimeout(() => { el.style.display = 'none'; }, 8000);
+  // Remove visibility classes instead of setting inline display:none so future messages render
+  _statusTimers[id] = setTimeout(() => {
+    el.className = 'status';
+  }, 8000);
 }
+
 function setLoading(id, on) {
   const b = document.getElementById(id);
   b.disabled = on;
-  on ? b.classList.add('loading') : b.classList.remove('loading');
+  b.setAttribute('aria-busy', on ? 'true' : 'false');
+  b.classList.toggle('loading', on);
 }
+
 const _ct = {};
-function copyText(text, btnId) {
+async function copyText(text, btnId) {
   text = text ? text.trim() : '';
   if (!text) return;
-  navigator.clipboard.writeText(text);
-  const btn = document.getElementById(btnId), orig = btn.textContent;
+  if (!navigator.clipboard?.writeText) {
+    showStatus('msg-status', 'Clipboard API unavailable in this context.', true);
+    return;
+  }
+  const btn = document.getElementById(btnId);
+  const orig = btn.dataset.origLabel || btn.textContent;
+  btn.dataset.origLabel = orig;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (err) {
+    showStatus('msg-status', 'Copy failed: ' + err.message, true);
+    return;
+  }
   if (_ct[btnId]) clearInterval(_ct[btnId]);
   let t = 30;
   btn.textContent = `Clearing in ${t}s…`;
-  _ct[btnId] = setInterval(() => {
+  _ct[btnId] = setInterval(async () => {
     t--;
-    if (t <= 0) { clearInterval(_ct[btnId]); navigator.clipboard.writeText(''); btn.textContent = orig; }
-    else btn.textContent = `Clearing in ${t}s…`;
+    if (t <= 0) {
+      clearInterval(_ct[btnId]);
+      delete _ct[btnId];
+      try { await navigator.clipboard.writeText(''); } catch (_) { /* ignore unfocused tab error */ }
+      btn.textContent = orig;
+    } else {
+      btn.textContent = `Clearing in ${t}s…`;
+    }
   }, 1000);
 }
 
-// Hex utilities
+// Hex & chunk-safe Base64 utilities
 function bufToHex(buf) {
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
-}
-function toB64(buf) {
-  return btoa(String.fromCharCode(...new Uint8Array(buf)));
-}
-function fromB64(s) {
-  return Uint8Array.from(atob(s.trim()), c => c.charCodeAt(0));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-// Mark handshake step as done
+function toB64(buf) {
+  const bytes = new Uint8Array(buf);
+  const CHUNK = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(binary);
+}
+
+// Handshake step helpers
 function hsDone(num, valueText) {
   const el = document.getElementById(`hs${num}-num`);
   el.classList.add('done');
@@ -307,23 +345,73 @@ function hsDone(num, valueText) {
   if (valueText) document.getElementById(`hs${num}-val`).textContent = valueText;
 }
 
-// ── Step 1: Generate key pairs ────────────────────────────────────────────────
+function hsReset(num) {
+  const el = document.getElementById(`hs${num}-num`);
+  el.classList.remove('done');
+  el.textContent = String(num);
+  document.getElementById(`hs${num}-val`).textContent = '—';
+}
 
+function resetDerivedState() {
+  state.alice.aesKey = null;
+  state.bob.aesKey = null;
+  state.ciphertext = null;
+  document.getElementById('secret-display').style.display = 'none';
+  document.getElementById('shared-secret-hex').textContent = '';
+  document.getElementById('alice-secret-out').textContent = '';
+  document.getElementById('bob-secret-out').textContent = '';
+  document.getElementById('msg-ct-out').textContent = '';
+  document.getElementById('msg-plain-out').textContent = '';
+  hsReset(4);
+  hsReset(5);
+}
+
+function ensureCryptoAvailable(statusId) {
+  if (!window.isSecureContext || !window.crypto?.subtle) {
+    showStatus(statusId, 'Web Crypto API requires a secure context (HTTPS or localhost).', true);
+    return false;
+  }
+  return true;
+}
+
+// HKDF-SHA-256 key stretching from raw ECDH shared secret bits
+async function deriveAesKeyFromSecret(rawBits, salt) {
+  const ikm = await crypto.subtle.importKey(
+    'raw',
+    rawBits,
+    'HKDF',
+    false,
+    ['deriveKey']
+  );
+  return crypto.subtle.deriveKey(
+    { name: 'HKDF', hash: 'SHA-256', salt, info: HKDF_INFO },
+    ikm,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+// ── Step 1: Generate key pairs ────────────────────────────────────────────────
 async function genParty(who) {
   const btnId    = `${who}-gen-btn`;
   const statusId = `${who}-gen-status`;
   const pubOutId = `${who}-pub-out`;
+  if (!ensureCryptoAvailable(statusId)) return;
 
   setLoading(btnId, true);
   try {
+    // Private key is non-extractable (false); public key remains exportable as SPKI
     const kp = await crypto.subtle.generateKey(
       { name: 'ECDH', namedCurve: 'P-256' },
-      true,
-      ['deriveKey', 'deriveBits']
+      false,
+      ['deriveBits']
     );
     state[who].keyPair = kp;
 
-    // Export public key as SPKI → Base64 for display
+    // Clear stale shared secrets and ciphertexts whenever either party rotates keys
+    resetDerivedState();
+
     const pubRaw = await crypto.subtle.exportKey('spki', kp.publicKey);
     const pubB64 = toB64(pubRaw);
     const pubHex = bufToHex(pubRaw);
@@ -332,13 +420,13 @@ async function genParty(who) {
     document.getElementById(pubOutId).textContent = pubB64;
     showStatus(statusId, `✔ ${who.charAt(0).toUpperCase() + who.slice(1)}'s ECDH key pair generated.`, false);
 
-    // Update handshake log
-    if (who === 'alice') hsDone(1, `Alice public key (first 32 hex chars): ${pubHex.slice(0,32)}…`);
-    if (who === 'bob')   hsDone(2, `Bob public key (first 32 hex chars): ${pubHex.slice(0,32)}…`);
+    if (who === 'alice') hsDone(1, `Alice public key (first 32 hex chars): ${pubHex.slice(0, 32)}…`);
+    if (who === 'bob')   hsDone(2, `Bob public key (first 32 hex chars): ${pubHex.slice(0, 32)}…`);
 
-    // If both done, auto-update step 3
     if (state.alice.keyPair && state.bob.keyPair) {
-      hsDone(3, 'Alice received Bob\'s public key. Bob received Alice\'s public key.');
+      hsDone(3, "Alice received Bob's public key. Bob received Alice's public key.");
+    } else {
+      hsReset(3);
     }
   } catch (e) {
     showStatus(statusId, 'Key generation failed: ' + e.message, true);
@@ -348,48 +436,52 @@ async function genParty(who) {
 }
 
 // ── Step 2: Derive shared secrets ─────────────────────────────────────────────
-
 async function deriveSharedSecrets() {
-  if (!state.alice.keyPair) return showStatus('derive-status', 'Generate Alice\'s key pair first (Step 1).', true);
-  if (!state.bob.keyPair)   return showStatus('derive-status', 'Generate Bob\'s key pair first (Step 1).', true);
+  if (!ensureCryptoAvailable('derive-status')) return;
+  if (!state.alice.keyPair) return showStatus('derive-status', "Generate Alice's key pair first (Step 1).", true);
+  if (!state.bob.keyPair)   return showStatus('derive-status', "Generate Bob's key pair first (Step 1).", true);
 
   setLoading('derive-btn', true);
   try {
-    // Alice derives: her private key + Bob's public key
     const aliceBits = await crypto.subtle.deriveBits(
       { name: 'ECDH', public: state.bob.keyPair.publicKey },
       state.alice.keyPair.privateKey,
       256
     );
-
-    // Bob derives: his private key + Alice's public key
     const bobBits = await crypto.subtle.deriveBits(
       { name: 'ECDH', public: state.alice.keyPair.publicKey },
       state.bob.keyPair.privateKey,
       256
     );
 
-    const aliceHex = bufToHex(aliceBits);
-    const bobHex   = bufToHex(bobBits);
+    const aliceBytes = new Uint8Array(aliceBits);
+    const bobBytes   = new Uint8Array(bobBits);
+    const aliceHex   = bufToHex(aliceBytes);
+    const bobHex     = bufToHex(bobBytes);
 
     document.getElementById('alice-secret-out').textContent = aliceHex;
     document.getElementById('bob-secret-out').textContent   = bobHex;
 
-    if (aliceHex !== bobHex) throw new Error('Secrets do not match — this should not happen with correct ECDH!');
+    if (aliceHex !== bobHex) {
+      aliceBytes.fill(0);
+      bobBytes.fill(0);
+      throw new Error('Secrets do not match — this should not happen with correct ECDH!');
+    }
 
     document.getElementById('shared-secret-hex').textContent = aliceHex;
     document.getElementById('secret-display').style.display = 'block';
 
-    // Build AES-256-GCM key from the shared bits (use Alice's bits; same as Bob's)
-    state.sharedKeyRaw = await crypto.subtle.importKey(
-      'raw', aliceBits,
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['encrypt', 'decrypt']
-    );
+    // Derive independent AES-256-GCM keys for Alice and Bob via HKDF-SHA-256
+    const hkdfSalt = crypto.getRandomValues(new Uint8Array(32));
+    state.alice.aesKey = await deriveAesKeyFromSecret(aliceBytes, hkdfSalt);
+    state.bob.aesKey   = await deriveAesKeyFromSecret(bobBytes, hkdfSalt);
 
-    hsDone(4, `Shared secret (256-bit): ${aliceHex.slice(0,32)}…`);
-    showStatus('derive-status', '✅ Shared secrets match! Both parties independently derived the same 256-bit key.', false);
+    // Zero raw shared secret buffers after HKDF import
+    aliceBytes.fill(0);
+    bobBytes.fill(0);
+
+    hsDone(4, `Shared ECDH secret (256-bit): ${aliceHex.slice(0, 32)}… → stretched via HKDF-SHA-256`);
+    showStatus('derive-status', '✅ Shared secrets match! Both parties derived independent AES-256-GCM keys via HKDF.', false);
   } catch (e) {
     showStatus('derive-status', 'Derivation failed: ' + e.message, true);
   } finally {
@@ -397,30 +489,36 @@ async function deriveSharedSecrets() {
   }
 }
 
-// ── Step 3: Encrypt / Decrypt message ────────────────────────────────────────
-
+// ── Step 3: Encrypt / Decrypt message ─────────────────────────────────────────
 async function encryptMessage() {
-  if (!state.sharedKeyRaw) return showStatus('msg-status', 'Complete Steps 1 and 2 first.', true);
+  if (!ensureCryptoAvailable('msg-status')) return;
+  if (!state.alice.aesKey) return showStatus('msg-status', 'Complete Steps 1 and 2 first.', true);
   const text = document.getElementById('msg-text').value;
   if (!text) return showStatus('msg-status', 'Please enter a message.', true);
 
   setLoading('msg-enc-btn', true);
-  document.getElementById('msg-ct-out').textContent   = '';
+  state.ciphertext = null;
+  document.getElementById('msg-ct-out').textContent    = '';
   document.getElementById('msg-plain-out').textContent = '';
 
   try {
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const ct = new Uint8Array(
-      await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, state.sharedKeyRaw, new TextEncoder().encode(text))
+      await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        state.alice.aesKey,
+        new TextEncoder().encode(text)
+      )
     );
-    // Pack: [iv 12B][ct]
+    // Pack: [iv 12B][ct + 16B GCM auth tag]
     const packed = new Uint8Array(12 + ct.length);
-    packed.set(iv, 0); packed.set(ct, 12);
+    packed.set(iv, 0);
+    packed.set(ct, 12);
     state.ciphertext = packed;
 
-    document.getElementById('msg-ct-out').textContent = toB64(packed.buffer);
-    hsDone(5, 'Message encrypted with AES-256-GCM using the shared ECDH secret.');
-    showStatus('msg-status', '✔ Message encrypted with shared ECDH secret.', false);
+    document.getElementById('msg-ct-out').textContent = toB64(packed);
+    hsDone(5, "Message encrypted with Alice's HKDF-derived AES-256-GCM key.");
+    showStatus('msg-status', '✔ Message encrypted by Alice using the HKDF-derived AES-256-GCM key.', false);
   } catch (e) {
     showStatus('msg-status', 'Encryption failed: ' + e.message, true);
   } finally {
@@ -429,23 +527,41 @@ async function encryptMessage() {
 }
 
 async function decryptMessage() {
-  if (!state.sharedKeyRaw) return showStatus('msg-status', 'Complete Steps 1 and 2 first.', true);
+  if (!ensureCryptoAvailable('msg-status')) return;
+  if (!state.bob.aesKey)   return showStatus('msg-status', 'Complete Steps 1 and 2 first.', true);
   if (!state.ciphertext)   return showStatus('msg-status', 'Encrypt a message first.', true);
+  if (state.ciphertext.length < 28) {
+    return showStatus('msg-status', 'Malformed ciphertext payload (too short).', true);
+  }
 
   setLoading('msg-dec-btn', true);
   try {
     const packed = state.ciphertext;
     const iv = packed.slice(0, 12);
     const ct = packed.slice(12);
-    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, state.sharedKeyRaw, ct);
+    const plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv },
+      state.bob.aesKey,
+      ct
+    );
     document.getElementById('msg-plain-out').textContent = new TextDecoder().decode(plain);
-    showStatus('msg-status', '✔ Message decrypted by Bob using the same shared ECDH secret.', false);
+    showStatus('msg-status', "✔ Message decrypted by Bob using his independently derived AES-256-GCM key.", false);
   } catch (e) {
     showStatus('msg-status', 'Decryption failed: ' + e.message, true);
   } finally {
     setLoading('msg-dec-btn', false);
   }
 }
+
+// ── Event binding (replaces inline onclick handlers) ──────────────────────────
+document.getElementById('alice-gen-btn').addEventListener('click', () => genParty('alice'));
+document.getElementById('bob-gen-btn').addEventListener('click', () => genParty('bob'));
+document.getElementById('derive-btn').addEventListener('click', deriveSharedSecrets);
+document.getElementById('msg-enc-btn').addEventListener('click', encryptMessage);
+document.getElementById('msg-dec-btn').addEventListener('click', decryptMessage);
+document.getElementById('ct-copy').addEventListener('click', () => {
+  copyText(document.getElementById('msg-ct-out').textContent, 'ct-copy');
+});
 </script>
 </body>
 </html>
