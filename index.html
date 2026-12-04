@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Prevent accidental referrer leakage from tool URLs -->
+    <meta name="referrer" content="no-referrer">
+    <!-- Security Note: Move inline <style> and <script> to external files to enable a strict CSP without 'unsafe-inline', e.g.:
+         <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'self';"> -->
     <title>Aegis Suite - Advanced Cryptography Toolkit</title>
     
     <!-- PWA Manifest & Styles -->
@@ -35,153 +39,210 @@
 </head>
 <body>
 
-    <!-- Security Top Bar -->
-    <div class="top-bar">
-        🔒 All operations are local — zero network requests
-    </div>
+    <!-- Security Top Bar: Semantic <header> landmark + aria-hidden emoji -->
+    <header class="top-bar">
+        <span aria-hidden="true">🔒</span> All operations are local — zero network requests
+    </header>
 
     <div class="app-container">
         
-        <!-- Sidebar Navigation -->
-        <div class="sidebar">
+        <!-- Sidebar Navigation: Semantic <aside> and <nav> landmarks -->
+        <aside class="sidebar">
             <div class="sidebar-brand">
-                🛡️ Aegis Suite
+                <span aria-hidden="true">🛡️</span> Aegis Suite
             </div>
             
-            <div class="nav-group">
-                <div class="nav-group-title">1. Steganography</div>
-                <a class="nav-link active" data-src="section1_steganography.html">Steganography Suite</a>
-            </div>
+            <nav aria-label="Cryptography Tools">
+                <!-- Added role="group", aria-labelledby, href, target, and aria-current for keyboard/SR support -->
+                <div class="nav-group" role="group" aria-labelledby="nav-group-1">
+                    <div id="nav-group-1" class="nav-group-title">1. Steganography</div>
+                    <a class="nav-link active" href="section1_steganography.html" target="main-frame" data-src="section1_steganography.html" aria-current="page">Steganography Suite</a>
+                </div>
 
-            <div class="nav-group">
-                <div class="nav-group-title">2. Symmetric Encryption</div>
-                <a class="nav-link" data-src="section2a_aes.html">AES-256-GCM</a>
-                <a class="nav-link" data-src="section2b_chacha20.html">ChaCha20-Poly1305</a>
-                <a class="nav-link" data-src="section2c_cascade.html">Cascade Encryptor</a>
-                <a class="nav-link" data-src="section2d_file_vault.html">File Vault (.aegis)</a>
-            </div>
+                <div class="nav-group" role="group" aria-labelledby="nav-group-2">
+                    <div id="nav-group-2" class="nav-group-title">2. Symmetric Encryption</div>
+                    <a class="nav-link" href="section2a_aes.html" target="main-frame" data-src="section2a_aes.html">AES-256-GCM</a>
+                    <a class="nav-link" href="section2b_chacha20.html" target="main-frame" data-src="section2b_chacha20.html">ChaCha20-Poly1305</a>
+                    <a class="nav-link" href="section2c_cascade.html" target="main-frame" data-src="section2c_cascade.html">Cascade Encryptor</a>
+                    <a class="nav-link" href="section2d_file_vault.html" target="main-frame" data-src="section2d_file_vault.html">File Vault (.aegis)</a>
+                </div>
 
-            <div class="nav-group">
-                <div class="nav-group-title">3. Asymmetric / PKI</div>
-                <a class="nav-link" data-src="section3a_rsa.html">RSA-4096 Key Pair</a>
-                <a class="nav-link" data-src="section3b_ecdh.html">ECDH Key Exchange</a>
-                <a class="nav-link" data-src="section3c_ecdsa.html">ECDSA Sign & Verify</a>
-            </div>
+                <div class="nav-group" role="group" aria-labelledby="nav-group-3">
+                    <div id="nav-group-3" class="nav-group-title">3. Asymmetric / PKI</div>
+                    <a class="nav-link" href="section3a_rsa.html" target="main-frame" data-src="section3a_rsa.html">RSA-4096 Key Pair</a>
+                    <a class="nav-link" href="section3b_ecdh.html" target="main-frame" data-src="section3b_ecdh.html">ECDH Key Exchange</a>
+                    <a class="nav-link" href="section3c_ecdsa.html" target="main-frame" data-src="section3c_ecdsa.html">ECDSA Sign &amp; Verify</a>
+                </div>
 
-            <div class="nav-group">
-                <div class="nav-group-title">4. Hashing & Integrity</div>
-                <a class="nav-link" data-src="section4a_multihash.html">Multi-Hash Tool</a>
-                <a class="nav-link" data-src="section4b_hmac.html">HMAC Generator</a>
-                <a class="nav-link" data-src="section4c_pwhasher.html">Password Hasher</a>
-                <a class="nav-link" data-src="section4d_integrity.html">File Integrity Checker</a>
-            </div>
+                <div class="nav-group" role="group" aria-labelledby="nav-group-4">
+                    <div id="nav-group-4" class="nav-group-title">4. Hashing &amp; Integrity</div>
+                    <a class="nav-link" href="section4a_multihash.html" target="main-frame" data-src="section4a_multihash.html">Multi-Hash Tool</a>
+                    <a class="nav-link" href="section4b_hmac.html" target="main-frame" data-src="section4b_hmac.html">HMAC Generator</a>
+                    <a class="nav-link" href="section4c_pwhasher.html" target="main-frame" data-src="section4c_pwhasher.html">Password Hasher</a>
+                    <a class="nav-link" href="section4d_integrity.html" target="main-frame" data-src="section4d_integrity.html">File Integrity Checker</a>
+                </div>
 
-            <div class="nav-group">
-                <div class="nav-group-title">5. Passwords</div>
-                <a class="nav-link" data-src="section5a_pwgen.html">Secure Generator</a>
-                <a class="nav-link" data-src="section5b_diceware.html">Diceware Passphrase</a>
-                <a class="nav-link" data-src="section5c_analyzer.html">Strength Analyzer</a>
-            </div>
+                <div class="nav-group" role="group" aria-labelledby="nav-group-5">
+                    <div id="nav-group-5" class="nav-group-title">5. Passwords</div>
+                    <a class="nav-link" href="section5a_pwgen.html" target="main-frame" data-src="section5a_pwgen.html">Secure Generator</a>
+                    <a class="nav-link" href="section5b_diceware.html" target="main-frame" data-src="section5b_diceware.html">Diceware Passphrase</a>
+                    <a class="nav-link" href="section5c_analyzer.html" target="main-frame" data-src="section5c_analyzer.html">Strength Analyzer</a>
+                </div>
 
-            <div class="nav-group">
-                <div class="nav-group-title">6. Encoding & Obfuscation</div>
-                <a class="nav-link" data-src="section6a_encoder.html">Universal Encoder</a>
-                <a class="nav-link" data-src="section6b_homoglyph.html">Homoglyph Text</a>
-            </div>
+                <div class="nav-group" role="group" aria-labelledby="nav-group-6">
+                    <div id="nav-group-6" class="nav-group-title">6. Encoding &amp; Obfuscation</div>
+                    <a class="nav-link" href="section6a_encoder.html" target="main-frame" data-src="section6a_encoder.html">Universal Encoder</a>
+                    <a class="nav-link" href="section6b_homoglyph.html" target="main-frame" data-src="section6b_homoglyph.html">Homoglyph Text</a>
+                </div>
 
-            <div class="nav-group">
-                <div class="nav-group-title">7. Secrets & Splitting</div>
-                <a class="nav-link" data-src="section7a_otp.html">One-Time Pad</a>
-                <a class="nav-link" data-src="section7b_shamir.html">Shamir's Sharing</a>
-                <a class="nav-link" data-src="section7c_vault.html">Deniability Vault</a>
-            </div>
+                <div class="nav-group" role="group" aria-labelledby="nav-group-7">
+                    <div id="nav-group-7" class="nav-group-title">7. Secrets &amp; Splitting</div>
+                    <a class="nav-link" href="section7a_otp.html" target="main-frame" data-src="section7a_otp.html">One-Time Pad</a>
+                    <a class="nav-link" href="section7b_shamir.html" target="main-frame" data-src="section7b_shamir.html">Shamir's Sharing</a>
+                    <a class="nav-link" href="section7c_vault.html" target="main-frame" data-src="section7c_vault.html">Deniability Vault</a>
+                </div>
 
-            <div class="nav-group">
-                <div class="nav-group-title">8. Analysis & Forensics</div>
-                <a class="nav-link" data-src="section8a_entropy.html">Entropy Visualizer</a>
-                <a class="nav-link" data-src="section8b_hexdump.html">Hex Dump Viewer</a>
-                <a class="nav-link" data-src="section8c_stego.html">LSB Stego Detector</a>
-            </div>
+                <div class="nav-group" role="group" aria-labelledby="nav-group-8">
+                    <div id="nav-group-8" class="nav-group-title">8. Analysis &amp; Forensics</div>
+                    <a class="nav-link" href="section8a_entropy.html" target="main-frame" data-src="section8a_entropy.html">Entropy Visualizer</a>
+                    <a class="nav-link" href="section8b_hexdump.html" target="main-frame" data-src="section8b_hexdump.html">Hex Dump Viewer</a>
+                    <a class="nav-link" href="section8c_stego.html" target="main-frame" data-src="section8c_stego.html">LSB Stego Detector</a>
+                </div>
 
-            <div class="nav-group">
-                <div class="nav-group-title">9. Utilities</div>
-                <a class="nav-link" data-src="section9a_totp.html">TOTP / 2FA Generator</a>
-                <a class="nav-link" data-src="section9b_uuid.html">Crypto UUIDs</a>
-                <a class="nav-link" data-src="section9c_metadata.html">Metadata Stripper</a>
-            </div>
+                <div class="nav-group" role="group" aria-labelledby="nav-group-9">
+                    <div id="nav-group-9" class="nav-group-title">9. Utilities</div>
+                    <a class="nav-link" href="section9a_totp.html" target="main-frame" data-src="section9a_totp.html">TOTP / 2FA Generator</a>
+                    <a class="nav-link" href="section9b_uuid.html" target="main-frame" data-src="section9b_uuid.html">Crypto UUIDs</a>
+                    <a class="nav-link" href="section9c_metadata.html" target="main-frame" data-src="section9c_metadata.html">Metadata Stripper</a>
+                </div>
+            </nav>
 
-            <!-- Global Actions -->
+            <!-- Global Actions: Removed inline onclick, added type="button" and id -->
             <div style="padding: 20px;">
-                <button class="btn btn-panic" onclick="triggerPanic()">⚠️ Panic Wipe</button>
+                <button type="button" id="panic-btn" class="btn btn-panic">
+                    <span aria-hidden="true">⚠️</span> Panic Wipe
+                </button>
             </div>
 
-            <!-- Global Footer -->
-            <div class="footer">
+            <!-- Global Footer: Semantic <footer> landmark -->
+            <footer class="footer">
                 <div>Session Operations: <span id="session-counter" style="color:var(--primary); font-weight:bold;">0</span></div>
                 <div style="margin-top: 6px; opacity: 0.6;">Memory cleared on tab close</div>
-            </div>
-        </div>
+            </footer>
+        </aside>
         
-        <!-- Dynamic Tool Renderer -->
-        <div class="main-content">
-            <iframe id="main-frame" src="section1_steganography.html" title="Tool Interface"></iframe>
-        </div>
+        <!-- Dynamic Tool Renderer: Semantic <main> landmark + named iframe with descriptive title -->
+        <main class="main-content">
+            <iframe id="main-frame" name="main-frame" src="section1_steganography.html" title="Steganography Suite — Tool Interface"></iframe>
+        </main>
 
     </div>
 
     <script>
         const links = document.querySelectorAll('.nav-link');
         const iframe = document.getElementById('main-frame');
+        const panicBtn = document.getElementById('panic-btn');
+        const sessionCounter = document.getElementById('session-counter');
+        let activeToolSrc = 'section1_steganography.html';
 
         // 1. Sidebar Navigation
         links.forEach(link => {
             link.addEventListener('click', (e) => {
-                links.forEach(l => l.classList.remove('active'));
+                // Prevent native navigation when JS handles iframe loading and state
+                e.preventDefault();
+
+                const targetSrc = e.currentTarget.getAttribute('data-src') || e.currentTarget.getAttribute('href');
+                if (!targetSrc) return;
+
+                links.forEach(l => {
+                    l.classList.remove('active');
+                    l.removeAttribute('aria-current');
+                });
                 e.currentTarget.classList.add('active');
-                
-                // Update iframe source
-                iframe.src = e.currentTarget.getAttribute('data-src');
-                
-                // Auto-scroll sidebar logic for mobile devices
-                if(window.innerWidth <= 768) {
-                    e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+                e.currentTarget.setAttribute('aria-current', 'page');
+
+                // Update iframe title and source
+                activeToolSrc = targetSrc;
+                iframe.title = `${e.currentTarget.textContent.trim()} — Tool Interface`;
+                iframe.src = targetSrc;
+
+                // Auto-scroll sidebar logic for mobile devices (respecting reduced motion & vertical scroll)
+                if (window.innerWidth <= 768) {
+                    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    e.currentTarget.scrollIntoView({
+                        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                        block: 'nearest',
+                        inline: 'center'
+                    });
                 }
             });
         });
 
-        // 2. Iframe Hooking (Counter Syncing)
-        // Whenever a new tool loads in the iframe, we override its incrementOp function 
-        // to report back up to this master index shell.
-        iframe.onload = () => {
+        // 2. Iframe Hooking (Counter Syncing) with race-condition safeguard
+        function attachIframeHooks() {
             try {
-                if (iframe.contentWindow.Aegis) {
-                    iframe.contentWindow.Aegis.incrementOp = function() {
+                const frameWin = iframe.contentWindow;
+                if (frameWin && frameWin.Aegis && !frameWin.Aegis.__hooked) {
+                    frameWin.Aegis.__hooked = true;
+                    frameWin.Aegis.incrementOp = function () {
                         this.sessionOperations++;
-                        window.parent.Aegis.incrementOp(); // Triggers the counter in index.html
+                        // Reference this shell's Aegis directly rather than window.parent
+                        if (window.Aegis && typeof window.Aegis.incrementOp === 'function') {
+                            window.Aegis.incrementOp();
+                        }
                     };
                 }
-            } catch(err) {
-                console.warn("Local file:// cross-origin restriction prevented session counter sync. Use a local HTTP server for full functionality.");
-            }
-        };
-
-        // 3. Global Panic Button
-        function triggerPanic() {
-            try {
-                if (iframe.contentWindow.Aegis && iframe.contentWindow.Aegis.panicWipe) {
-                    iframe.contentWindow.Aegis.panicWipe();
-                } else {
-                    iframe.src = iframe.src; // Forcible memory flush
-                    alert("PANIC WIPE EXECUTED:\nTool memory dumped and reloaded.");
-                }
-            } catch(err) {
-                iframe.src = iframe.src;
-                alert("PANIC WIPE EXECUTED:\nTool memory dumped and reloaded.");
+            } catch (err) {
+                console.warn('Local file:// cross-origin restriction prevented session counter sync. Use a local HTTP server for full functionality.');
             }
         }
 
-        // 4. PWA Registration
-        if ('serviceWorker' in navigator) {
+        iframe.addEventListener('load', attachIframeHooks);
+
+        // Guard against initial iframe load finishing before this script executed
+        try {
+            if (iframe.contentDocument && iframe.contentDocument.readyState === 'complete') {
+                attachIframeHooks();
+            }
+        } catch (err) {
+            // Cross-origin restriction on file://
+        }
+
+        // 3. Global Panic Button (Bound via addEventListener instead of inline onclick)
+        function triggerPanic() {
+            let wipedByTool = false;
+
+            // Reset shell-level session state
+            if (sessionCounter) sessionCounter.textContent = '0';
+            if (window.Aegis && typeof window.Aegis.sessionOperations === 'number') {
+                window.Aegis.sessionOperations = 0;
+            }
+
+            try {
+                if (iframe.contentWindow && iframe.contentWindow.Aegis && typeof iframe.contentWindow.Aegis.panicWipe === 'function') {
+                    iframe.contentWindow.Aegis.panicWipe();
+                    wipedByTool = true;
+                }
+            } catch (err) {
+                wipedByTool = false;
+            }
+
+            if (!wipedByTool) {
+                // Blank the frame immediately so sensitive data is hidden before any modal alert
+                iframe.src = 'about:blank';
+                setTimeout(() => {
+                    iframe.src = activeToolSrc;
+                    alert('PANIC WIPE EXECUTED:\nTool memory dumped and reloaded.');
+                }, 0);
+            }
+        }
+
+        if (panicBtn) {
+            panicBtn.addEventListener('click', triggerPanic);
+        }
+
+        // 4. PWA Registration (Only in secure contexts to avoid file:// errors)
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('sw.js')
                     .then(reg => console.log('Aegis SW Registered! Offline capability ready.', reg))
